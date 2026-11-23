@@ -1,0 +1,1 @@
+{"method":"leftJoin","attribute":"table","values":["left","=","right"]}

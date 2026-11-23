@@ -1,0 +1,1 @@
+{"method":"fullOuterJoin","attribute":"table","values":["left","=","right"]}

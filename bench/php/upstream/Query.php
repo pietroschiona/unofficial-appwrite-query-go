@@ -1,0 +1,812 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Appwrite;
+
+use Appwrite\Query\Builder as QueryBuilder;
+
+class Query implements \JsonSerializable, \Stringable
+{
+    protected ?array $values;
+
+    public function __construct(protected string $method, protected ?string $attribute = null, $values = null)
+    {
+        if (is_null($values) || is_array($values)) {
+            $this->values = $values;
+        } else {
+            $this->values = [$values];
+        }
+    }
+
+    public function __toString(): string
+    {
+        return (string) json_encode($this);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return array_filter([
+            'method' => $this->method,
+            'attribute' => $this->attribute,
+            'values' => $this->values,
+        ]);
+    }
+
+    /**
+     * Equal
+     */
+    public static function equal(string $attribute, mixed $value): string
+    {
+        return new Query('equal', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Not Equal
+     */
+    public static function notEqual(string $attribute, mixed $value): string
+    {
+        return new Query('notEqual', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Less Than
+     */
+    public static function lessThan(string $attribute, mixed $value): string
+    {
+        return new Query('lessThan', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Less Than or Equal
+     */
+    public static function lessThanEqual(string $attribute, mixed $value): string
+    {
+        return new Query('lessThanEqual', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Greater Than
+     */
+    public static function greaterThan(string $attribute, mixed $value): string
+    {
+        return new Query('greaterThan', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Greater Than or Equal
+     */
+    public static function greaterThanEqual(string $attribute, mixed $value): string
+    {
+        return new Query('greaterThanEqual', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Search
+     */
+    public static function search(string $attribute, string $value): string
+    {
+        return new Query('search', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Is Null
+     */
+    public static function isNull(string $attribute): string
+    {
+        return new Query('isNull', $attribute)->__toString();
+    }
+
+    /**
+     * Is Not Null
+     */
+    public static function isNotNull(string $attribute): string
+    {
+        return new Query('isNotNull', $attribute)->__toString();
+    }
+
+    /**
+     * Between
+     */
+    public static function between(string $attribute, mixed $start, mixed $end): string
+    {
+        return new Query('between', $attribute, [$start, $end])->__toString();
+    }
+
+    /**
+     * Starts With
+     */
+    public static function startsWith(string $attribute, string $value): string
+    {
+        return new Query('startsWith', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Ends With
+     */
+    public static function endsWith(string $attribute, string $value): string
+    {
+        return new Query('endsWith', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Select
+     */
+    public static function select(array $attributes): string
+    {
+        return new Query('select', null, $attributes)->__toString();
+    }
+
+    /**
+     * Cursor After
+     */
+    public static function cursorAfter(string $documentId): string
+    {
+        return new Query('cursorAfter', null, $documentId)->__toString();
+    }
+
+    /**
+     * Cursor Before
+     */
+    public static function cursorBefore(string $documentId): string
+    {
+        return new Query('cursorBefore', null, $documentId)->__toString();
+    }
+
+    /**
+     * Order Asc
+     */
+    public static function orderAsc(string $attribute): string
+    {
+        return new Query('orderAsc', $attribute)->__toString();
+    }
+
+    /**
+     * Order Desc
+     */
+    public static function orderDesc(string $attribute): string
+    {
+        return new Query('orderDesc', $attribute)->__toString();
+    }
+
+    /**
+     * Order Random
+     */
+    public static function orderRandom(): string
+    {
+        return new Query('orderRandom')->__toString();
+    }
+
+    /**
+     * Limit
+     */
+    public static function limit(int $limit): string
+    {
+        return new Query('limit', null, $limit)->__toString();
+    }
+
+    /**
+     * Offset
+     */
+    public static function offset(int $offset): string
+    {
+        return new Query('offset', null, $offset)->__toString();
+    }
+
+    /**
+     * Contains
+     *
+     * Filter resources where attribute contains the specified value.
+     * For string attributes, checks if the string contains the substring.
+     *
+     * Note: For array attributes, use containsAny() or containsAll() instead.
+     */
+    public static function contains(string $attribute, $value): string
+    {
+        return new Query('contains', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Contains Any
+     *
+     * Filter resources where attribute contains ANY of the specified values.
+     * For array and relationship attributes, matches documents where the attribute
+     * contains at least one of the given values.
+     *
+     */
+    public static function containsAny(string $attribute, array $value): string
+    {
+        return new Query('containsAny', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Contains All
+     *
+     * Filter resources where attribute contains ALL of the specified values.
+     * For array and relationship attributes, matches documents where the attribute
+     * contains every one of the given values.
+     *
+     */
+    public static function containsAll(string $attribute, array $value): string
+    {
+        return new Query('containsAll', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Not Contains
+     */
+    public static function notContains(string $attribute, $value): string
+    {
+        return new Query('notContains', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Not Search
+     */
+    public static function notSearch(string $attribute, string $value): string
+    {
+        return new Query('notSearch', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Not Between
+     */
+    public static function notBetween(string $attribute, mixed $start, mixed $end): string
+    {
+        return new Query('notBetween', $attribute, [$start, $end])->__toString();
+    }
+
+    /**
+     * Not Starts With
+     */
+    public static function notStartsWith(string $attribute, string $value): string
+    {
+        return new Query('notStartsWith', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Not Ends With
+     */
+    public static function notEndsWith(string $attribute, string $value): string
+    {
+        return new Query('notEndsWith', $attribute, $value)->__toString();
+    }
+
+    /**
+     * Filter resources where attribute matches a regular expression pattern.
+     */
+    public static function regex(string $attribute, string $pattern): string
+    {
+        return new Query('regex', $attribute, $pattern)->__toString();
+    }
+
+    /**
+     * Filter resources where the specified attributes exist.
+     */
+    public static function exists(array $attributes): string
+    {
+        return new Query('exists', null, $attributes)->__toString();
+    }
+
+    /**
+     * Filter resources where the specified attributes do not exist.
+     */
+    public static function notExists(array $attributes): string
+    {
+        return new Query('notExists', null, $attributes)->__toString();
+    }
+
+    /**
+     * Created Before
+     */
+    public static function createdBefore(string $value): string
+    {
+        return self::lessThan('$createdAt', $value);
+    }
+
+    /**
+     * Created After
+     */
+    public static function createdAfter(string $value): string
+    {
+        return self::greaterThan('$createdAt', $value);
+    }
+
+    /**
+     * Created Between
+     */
+    public static function createdBetween(string $start, string $end): string
+    {
+        return self::between('$createdAt', $start, $end);
+    }
+
+    /**
+     * Updated Before
+     */
+    public static function updatedBefore(string $value): string
+    {
+        return self::lessThan('$updatedAt', $value);
+    }
+
+    /**
+     * Updated After
+     */
+    public static function updatedAfter(string $value): string
+    {
+        return self::greaterThan('$updatedAt', $value);
+    }
+
+    /**
+     * Updated Between
+     */
+    public static function updatedBetween(string $start, string $end): string
+    {
+        return self::between('$updatedAt', $start, $end);
+    }
+
+    /**
+     * Or
+     */
+    public static function or(array $queries): string
+    {
+        foreach ($queries as &$query) {
+            $query = \json_decode($query, true);
+        }
+        return new Query('or', null, $queries)->__toString();
+    }
+
+    /**
+     * And
+     */
+    public static function and(array $queries): string
+    {
+        foreach ($queries as &$query) {
+            $query = \json_decode($query, true);
+        }
+        return new Query('and', null, $queries)->__toString();
+    }
+
+    /**
+     * Filter array elements where at least one element matches all the specified queries.
+     */
+    public static function elemMatch(string $attribute, array $queries): string
+    {
+        foreach ($queries as &$query) {
+            $query = \json_decode($query, true);
+        }
+
+        return new Query('elemMatch', $attribute, $queries)->__toString();
+    }
+
+    /**
+     * Constrain populated related documents on a relationship attribute.
+     *
+     */
+    public static function relationship(string $attribute, array $queries): string
+    {
+        foreach ($queries as &$query) {
+            $query = \json_decode($query, true);
+        }
+
+        return new Query('relationship', $attribute, $queries)->__toString();
+    }
+
+    /**
+     * Distance Equal
+     */
+    public static function distanceEqual(string $attribute, array $values, int|float $distance, bool $meters = true): string
+    {
+        return new Query('distanceEqual', $attribute, [[$values, $distance, $meters]])->__toString();
+    }
+
+    /**
+     * Distance Not Equal
+     */
+    public static function distanceNotEqual(string $attribute, array $values, int|float $distance, bool $meters = true): string
+    {
+        return new Query('distanceNotEqual', $attribute, [[$values, $distance, $meters]])->__toString();
+    }
+
+    /**
+     * Distance Greater Than
+     */
+    public static function distanceGreaterThan(string $attribute, array $values, int|float $distance, bool $meters = true): string
+    {
+        return new Query('distanceGreaterThan', $attribute, [[$values, $distance, $meters]])->__toString();
+    }
+
+    /**
+     * Distance Less Than
+     */
+    public static function distanceLessThan(string $attribute, array $values, int|float $distance, bool $meters = true): string
+    {
+        return new Query('distanceLessThan', $attribute, [[$values, $distance, $meters]])->__toString();
+    }
+
+    /**
+     * Vector Dot
+     */
+    public static function vectorDot(string $attribute, array $vector): string
+    {
+        return new Query('vectorDot', $attribute, [$vector])->__toString();
+    }
+
+    /**
+     * Vector Cosine
+     */
+    public static function vectorCosine(string $attribute, array $vector): string
+    {
+        return new Query('vectorCosine', $attribute, [$vector])->__toString();
+    }
+
+    /**
+     * Vector Euclidean
+     */
+    public static function vectorEuclidean(string $attribute, array $vector): string
+    {
+        return new Query('vectorEuclidean', $attribute, [$vector])->__toString();
+    }
+
+    /**
+     * Intersects
+     */
+    public static function intersects(string $attribute, array $values): string
+    {
+        return new Query('intersects', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Not Intersects
+     */
+    public static function notIntersects(string $attribute, array $values): string
+    {
+        return new Query('notIntersects', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Crosses
+     */
+    public static function crosses(string $attribute, array $values): string
+    {
+        return new Query('crosses', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Not Crosses
+     */
+    public static function notCrosses(string $attribute, array $values): string
+    {
+        return new Query('notCrosses', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Overlaps
+     */
+    public static function overlaps(string $attribute, array $values): string
+    {
+        return new Query('overlaps', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Not Overlaps
+     */
+    public static function notOverlaps(string $attribute, array $values): string
+    {
+        return new Query('notOverlaps', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Touches
+     */
+    public static function touches(string $attribute, array $values): string
+    {
+        return new Query('touches', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Not Touches
+     */
+    public static function notTouches(string $attribute, array $values): string
+    {
+        return new Query('notTouches', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Count rows of $attribute, optionally aliased.
+     */
+    public static function count(string $attribute = '*', string $alias = ''): string
+    {
+        return new Query('count', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Count distinct values of $attribute, optionally aliased.
+     */
+    public static function countDistinct(string $attribute, string $alias = ''): string
+    {
+        return new Query('countDistinct', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Sum values of $attribute, optionally aliased.
+     */
+    public static function sum(string $attribute, string $alias = ''): string
+    {
+        return new Query('sum', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Average values of $attribute, optionally aliased.
+     */
+    public static function avg(string $attribute, string $alias = ''): string
+    {
+        return new Query('avg', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Minimum value of $attribute, optionally aliased.
+     */
+    public static function min(string $attribute, string $alias = ''): string
+    {
+        return new Query('min', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Maximum value of $attribute, optionally aliased.
+     */
+    public static function max(string $attribute, string $alias = ''): string
+    {
+        return new Query('max', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Population standard deviation of $attribute (the same as stddevPop), optionally aliased.
+     */
+    public static function stddev(string $attribute, string $alias = ''): string
+    {
+        return new Query('stddev', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Population standard deviation of $attribute, optionally aliased.
+     */
+    public static function stddevPop(string $attribute, string $alias = ''): string
+    {
+        return new Query('stddevPop', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Sample standard deviation of $attribute, optionally aliased.
+     */
+    public static function stddevSamp(string $attribute, string $alias = ''): string
+    {
+        return new Query('stddevSamp', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Population variance of $attribute (the same as varPop), optionally aliased.
+     */
+    public static function variance(string $attribute, string $alias = ''): string
+    {
+        return new Query('variance', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Population variance of $attribute, optionally aliased.
+     */
+    public static function varPop(string $attribute, string $alias = ''): string
+    {
+        return new Query('varPop', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Sample variance of $attribute, optionally aliased.
+     */
+    public static function varSamp(string $attribute, string $alias = ''): string
+    {
+        return new Query('varSamp', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Bitwise AND of $attribute, optionally aliased.
+     */
+    public static function bitAnd(string $attribute, string $alias = ''): string
+    {
+        return new Query('bitAnd', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Bitwise OR of $attribute, optionally aliased.
+     */
+    public static function bitOr(string $attribute, string $alias = ''): string
+    {
+        return new Query('bitOr', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Bitwise XOR of $attribute, optionally aliased.
+     */
+    public static function bitXor(string $attribute, string $alias = ''): string
+    {
+        return new Query('bitXor', $attribute, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Group results by attributes.
+     */
+    public static function groupBy(array $attributes): string
+    {
+        return new Query('groupBy', null, $attributes)->__toString();
+    }
+
+    /**
+     * Filter grouped results. $queries are nested like and/or.
+     *
+     * @param array<int, string|self> $queries
+     */
+    public static function having(array $queries): string
+    {
+        foreach ($queries as &$query) {
+            if ($query instanceof self) {
+                $query = $query->__toString();
+            }
+            $query = \json_decode($query, true);
+        }
+        unset($query);
+
+        return new Query('having', null, $queries)->__toString();
+    }
+
+    /**
+     * Select distinct rows.
+     */
+    public static function distinct(): string
+    {
+        return new Query('distinct')->__toString();
+    }
+
+    /**
+     * Column-to-column join ON condition.
+     */
+    public static function on(string $left, string $right, string $operator = '='): string
+    {
+        return new Query('on', null, [$left, $operator, $right])->__toString();
+    }
+
+    /**
+     * Inner join. $table is the joined collection/table ID; without an alias the server names the join after it, if the ID is a valid alias, and otherwise rejects the query.
+     */
+    public static function join(string $table, string|array $leftOrAliasOrOn, string|array $rightOrOn = '', string $operator = '=', string $alias = ''): string
+    {
+        return self::createJoin('join', $table, $leftOrAliasOrOn, $rightOrOn, $operator, $alias);
+    }
+
+    /**
+     * Left join. $table is the joined collection/table ID; without an alias the server names the join after it, if the ID is a valid alias, and otherwise rejects the query.
+     */
+    public static function leftJoin(string $table, string|array $leftOrAliasOrOn, string|array $rightOrOn = '', string $operator = '=', string $alias = ''): string
+    {
+        return self::createJoin('leftJoin', $table, $leftOrAliasOrOn, $rightOrOn, $operator, $alias);
+    }
+
+    /**
+     * Right join. $table is the joined collection/table ID; without an alias the server names the join after it, if the ID is a valid alias, and otherwise rejects the query.
+     */
+    public static function rightJoin(string $table, string|array $leftOrAliasOrOn, string|array $rightOrOn = '', string $operator = '=', string $alias = ''): string
+    {
+        return self::createJoin('rightJoin', $table, $leftOrAliasOrOn, $rightOrOn, $operator, $alias);
+    }
+
+    /**
+     * Full outer join. $table is the joined collection/table ID; without an alias the server names the join after it, if the ID is a valid alias, and otherwise rejects the query.
+     */
+    public static function fullOuterJoin(string $table, string|array $leftOrAliasOrOn, string|array $rightOrOn = '', string $operator = '=', string $alias = ''): string
+    {
+        return self::createJoin('fullOuterJoin', $table, $leftOrAliasOrOn, $rightOrOn, $operator, $alias);
+    }
+
+    /**
+     * Cross join. $table is the joined collection/table ID; without an alias the server names the join after it, if the ID is a valid alias, and otherwise rejects the query.
+     */
+    public static function crossJoin(string $table, string $alias = ''): string
+    {
+        return new Query('crossJoin', $table, $alias !== '' ? $alias : null)->__toString();
+    }
+
+    /**
+     * Filter resources where $attribute covers the given geometry.
+     */
+    public static function covers(string $attribute, array $values): string
+    {
+        return new Query('covers', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Filter resources where $attribute does not cover the given geometry.
+     */
+    public static function notCovers(string $attribute, array $values): string
+    {
+        return new Query('notCovers', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Filter resources where $attribute is spatially equal to the given geometry.
+     */
+    public static function spatialEquals(string $attribute, array $values): string
+    {
+        return new Query('spatialEquals', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Filter resources where $attribute is not spatially equal to the given geometry.
+     */
+    public static function notSpatialEquals(string $attribute, array $values): string
+    {
+        return new Query('notSpatialEquals', $attribute, [$values])->__toString();
+    }
+
+    /**
+     * Return limit and offset queries for 1-based page pagination.
+     */
+    public static function page(int $page, int $perPage = 25): array
+    {
+        if ($page < 1) {
+            throw new \InvalidArgumentException('Page must be >= 1, got ' . $page);
+        }
+        if ($perPage < 1) {
+            throw new \InvalidArgumentException('Per page must be >= 1, got ' . $perPage);
+        }
+
+        return [
+            self::limit($perPage),
+            self::offset(($page - 1) * $perPage),
+        ];
+    }
+
+    /**
+     * Start a fluent query builder.
+     */
+    public static function builder(): QueryBuilder
+    {
+        return new QueryBuilder();
+    }
+
+    /**
+     */
+    private static function createJoin(string $method, string $table, string|array $leftOrAliasOrOn, string|array $rightOrOn, string $operator, string $alias): string
+    {
+        if (\is_array($leftOrAliasOrOn)) {
+            return self::nestedJoin($method, $table, '', $leftOrAliasOrOn);
+        }
+        if (\is_array($rightOrOn)) {
+            return self::nestedJoin($method, $table, $leftOrAliasOrOn, $rightOrOn);
+        }
+
+        return self::joinQuery($method, $table, $leftOrAliasOrOn, $rightOrOn, $operator, $alias);
+    }
+
+    /**
+     */
+    private static function nestedJoin(string $method, string $table, string $alias, array $on): string
+    {
+        $values = [];
+        if ($alias !== '') {
+            $values[] = $alias;
+        }
+        foreach ($on as $query) {
+            $values[] = \json_decode($query, true);
+        }
+
+        return new Query($method, $table, $values)->__toString();
+    }
+
+    private static function joinQuery(string $method, string $table, string $left, string $right, string $operator, string $alias): string
+    {
+        $values = [$left, $operator, $right];
+        if ($alias !== '') {
+            $values[] = $alias;
+        }
+
+        return new Query($method, $table, $values)->__toString();
+    }
+}

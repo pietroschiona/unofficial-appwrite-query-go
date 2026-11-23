@@ -1,0 +1,1 @@
+{"method":"and","values":[{"method":"equal","attribute":"a","values":["x"]},{"method":"greaterThan","attribute":"b","values":[3]}]}

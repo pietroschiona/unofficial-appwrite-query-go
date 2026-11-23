@@ -1,0 +1,15 @@
+unofficial-appwrite-query-go
+Copyright (c) 2026 Pietro Schiona and contributors
+
+This product is an independent Go port of the query builder in Appwrite's
+PHP SDK (appwrite/sdk-for-php).
+
+Upstream: appwrite/sdk-for-php
+Copyright (c) 2026 Appwrite (https://appwrite.io) and individual contributors
+License: BSD-3-Clause
+Commit: 2c6226025a58c3d29c50a0def50a872abd693298
+File: src/Appwrite/Query.php (SHA-256 76f299842274baa2fd0af592992b6e211c9c9e5f9c7136e7ab7351c527dfe526)
+
+The upstream BSD-3-Clause license is reproduced in LICENSE and applies to the
+port and to the vendored benchmark copy under bench/php/upstream. See
+UPSTREAM.md for the ported surface and the oracle method.

@@ -1,0 +1,1 @@
+{"m": "join", "args": ["table", "left", "right", "=", "alias"]}

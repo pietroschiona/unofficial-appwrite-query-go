@@ -1,0 +1,1 @@
+{"method":"join","attribute":"table","values":["alias",{"method":"equal","attribute":"a","values":["x"]},{"method":"greaterThan","attribute":"b","values":[3]}]}

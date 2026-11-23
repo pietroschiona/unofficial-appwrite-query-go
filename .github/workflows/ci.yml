@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.1'
+      - name: build
+        working-directory: port
+        run: |
+          go build -trimpath -o bin/query ./cmd/query
+          go build -trimpath -o bin/bench ./cmd/bench
+      - name: test
+        working-directory: port
+        run: go test ./...
+      - name: corpus
+        working-directory: port
+        run: go test -run TestFrozenCorpus -v
