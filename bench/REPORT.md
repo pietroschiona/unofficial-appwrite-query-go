@@ -20,13 +20,18 @@ excluded on purpose: the question is builder throughput, not CLI latency.
 | Metric | Value |
 |---|---|
 | Requests per run | 97 × 200 = 19,400 |
-| PHP median loop | 0.0347 s |
-| Go median loop | 0.0245 s |
-| Speedup (median of 5 runs) | **1.42×** |
+| PHP median loop | 0.0354 s |
+| Go median loop | 0.0250 s |
+| Speedup (median of 9 runs, 2 warm-up) | **1.42×** |
 | Gate threshold | 1.20× |
 
 Machine: Linux 7.0.0-43-generic x86_64, PHP 8.4.28 in `php:8.4-cli`,
 Go 1.25.1. Numbers are local to this machine and this run.
+
+This is the thinnest margin in the set. Earlier 5-run measurements on the same
+machine swung between 1.21× and 1.45×; the gate now takes 9 interleaved runs
+with 2 warm-up runs per side, which narrowed repeated measurements to
+1.35×–1.42×. Treat the claim as "about 1.4×", not a precise constant.
 
 ## Caveats
 
