@@ -82,12 +82,11 @@ Errors exit 2 and write to stderr; there is no silent fallback.
 
 ## Performance
 
-<!-- TBD measure -->
 The benchmark compares the upstream PHP builder with this port on the same
 machine, using an in-process loop metric (`loop_ns`) that excludes process and
-container startup. The measured ratio will be published as a range here and in
-[bench/REPORT.md](bench/REPORT.md); the chart below is generated from
-`bench/evidence/results.json`.
+container startup. On the development machine the measured ratio is **1.40×**
+(median of 20 runs after 2 warmup runs). The numbers and raw samples are in
+[bench/REPORT.md](bench/REPORT.md) and `bench/evidence/results.json`.
 
 ![Measured speedup](docs/img/speedup.svg)
 
@@ -108,4 +107,5 @@ sides. Treat the number as one machine, one run, not a promise.
 - [UPSTREAM.md](UPSTREAM.md) — commit, files, what was ported and what was not.
 - [REVIEW.md](REVIEW.md) — what was checked, by the author, and known limits.
 - [bench/REPORT.md](bench/REPORT.md) — method, per-case numbers, caveats.
+- [HISTORY.md](HISTORY.md) — dated record of verification runs.
 - [LICENSE](LICENSE), [NOTICE](NOTICE), [TRADEMARKS.md](TRADEMARKS.md).
