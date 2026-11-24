@@ -331,7 +331,7 @@ func canonNumber(buf *bytes.Buffer, s []byte, i int) (int, error) {
 // phpFloat formats a float the way PHP's json_encode does with the default
 // serialize_precision=-1: shortest round-trip digits, plain notation for
 // 1e-4 <= |x| < 1e17, exponent notation outside it, and -0 kept as "-0".
-// Go's own 'g' uses different thresholds, so this is spelled out.
+// Go's own 'g' switches format at different magnitudes, so this is spelled out.
 func phpFloat(f float64) string {
 	if f == 0 {
 		if math.Signbit(f) {

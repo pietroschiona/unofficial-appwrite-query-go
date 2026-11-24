@@ -8,12 +8,11 @@ a human: no person has signed this repository, and nothing here should be read
 as a human endorsement. The agent could read and run commands but not modify
 the tree.
 
-Command, for anyone re-running it: `scripts/independent-review.sh <repo> <out>`
-in the private factory, or directly
+Command, for anyone re-running it:
 `codex exec -s read-only -C . "<the review prompt>"`. Reproducing the *checks*
 needs only `./verify.sh`.
 
-Scope: the working tree at the commit named below — corpus and gate, the
+Scope: the working tree at the commit named below — corpus and check, the
 canonicalizer's number and error handling, the benchmark evidence, the
 documentation claims, and the CI configuration.
 

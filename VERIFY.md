@@ -5,7 +5,7 @@ PHP side does not drift.
 
 1. Get the repository and enter it: `git clone <repository-url>`.
 2. Build the port and pull the reference image once: `./verify.sh --setup`.
-3. Run the gate: `./verify.sh`.
+3. Run the check: `./verify.sh`.
    Expected: `OK unofficial-appwrite-query-go: 97/97`, then `elapsed_s:`.
    If `go` is not on your PATH, put it there first:
    `export PATH="$HOME/.local/go/bin:$PATH"`.
@@ -13,7 +13,7 @@ PHP side does not drift.
    Expected: every line ends with `OK`.
 5. Read `EVIDENCE.md`: every published number has its command and the hash of the artifact it came from.
 
-## What the gate proves
+## What the check proves
 
 The port and the pinned PHP reference produce the same JSON bytes on 97
 documented inputs. The speed gain here is small and the repository says so: the
@@ -22,5 +22,5 @@ claim is in `bench/PUBLIC.json`, with the run data in
 
 ## If it fails
 
-The gate is fail-closed: a missing tool, a missing image or one wrong byte
+The check is fail-closed: a missing tool, a missing image or one wrong byte
 stops it with a non-zero exit. Nothing falls back silently.
