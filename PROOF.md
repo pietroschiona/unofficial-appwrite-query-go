@@ -10,7 +10,7 @@ repository. Commands are relative to the repository root.
 | 1 | The port builds and its unit tests pass | `cd port && go test ./...` | exit 0 | the Go code compiles and its own tests pass |
 | 2 | The recorded files are the ones that were reviewed | `sha256sum -c testdata/SHA256SUMS` | every line `OK` | corpus, expected outputs and vendored upstream files have not changed |
 | 3 | All 97 cases are byte-identical to the recorded outputs | `./verify.sh` | `OK unofficial-appwrite-query-go: 97/97` | the port reproduces every recorded case |
-| 4 | The recorded outputs reproduce from the upstream source at the pinned commit | `./verify.sh --oracle --upstream DIR` | `OK unofficial-appwrite-query-go: 97/97` | the oracle, run on a checkout of `DIR` at the pinned commit, regenerates the same bytes |
+| 4 | The recorded outputs reproduce from the upstream source at the pinned commit | `./verify.sh --oracle --upstream DIR` | `OK unofficial-appwrite-query-go: 97/97 (oracle)` | the oracle, run on a checkout of `DIR` at the pinned commit, regenerates the same bytes |
 | 5 | The benchmark can be re-run | `make bench` | writes `bench/results.json` | the measurement in `bench/REPORT.md` is reproducible on your machine |
 
 `./verify.sh` needs the setup recorded by `./verify.sh --setup` (Go toolchain

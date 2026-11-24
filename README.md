@@ -55,6 +55,9 @@ git -C upstream-checkout checkout 2c6226025a58c3d29c50a0def50a872abd693298
 # OK unofficial-appwrite-query-go: 97/97 (oracle)
 ```
 
+The oracle bind-mounts `upstream-checkout`, so keep it on a path Docker shares:
+Docker Desktop shares your home directory but not `/tmp`.
+
 Neither command changes a tracked file. `--setup` builds `port/bin/query` and
 `port/bin/bench` (gitignored) and writes the toolchain state to
 `${XDG_CACHE_HOME:-$HOME/.cache}/unofficial-appwrite-query-go`. The no-flag run

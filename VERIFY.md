@@ -3,15 +3,23 @@
 You need: Go 1.25 or newer, and Docker. The reference image is pinned, so the
 PHP side does not drift.
 
-1. Get the repository and enter it: `git clone <repository-url>`.
+1. Get the repository and enter it:
+   `git clone https://github.com/pietroschiona/unofficial-appwrite-query-go`.
 2. Build the port and pull the reference image once: `./verify.sh --setup`.
+   `go` is not on the PATH of a stock machine; put it there with
+   `export PATH="$HOME/.local/go/bin:$PATH"`.
 3. Run the check: `./verify.sh`.
    Expected: `OK unofficial-appwrite-query-go: 97/97`, then `elapsed_s:`.
-   If `go` is not on your PATH, put it there first:
-   `export PATH="$HOME/.local/go/bin:$PATH"`.
 4. Check the corpus checksums: `sha256sum -c testdata/SHA256SUMS`.
    Expected: every line ends with `OK`.
-5. Read `EVIDENCE.md`: every published number has its command and the hash of the artifact it came from.
+5. Reproduce the recorded bytes from upstream (claim 4 in `PROOF.md`):
+   `./verify.sh --oracle --upstream DIR`, where `DIR` is a checkout of
+   https://github.com/appwrite/sdk-for-php at the commit in `UPSTREAM.md`.
+   Expected: `OK unofficial-appwrite-query-go: 97/97 (oracle)`.
+   The oracle bind-mounts `DIR`, so it must sit on a path Docker shares:
+   Docker Desktop shares your home directory but not `/tmp`, and a checkout
+   under `/tmp` stops with "mounts denied".
+6. Read `EVIDENCE.md`: every published number has its command and the hash of the artifact it came from.
 
 ## What the check proves
 
