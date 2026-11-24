@@ -1,0 +1,24 @@
+# Verify this port in 30 minutes
+
+You need: Go 1.25 or newer, and Docker. The reference image is pinned, so the
+PHP side does not drift.
+
+1. Get the repository and enter it: `git clone <repository-url>`.
+2. Build the port and pull the reference image once: `./verify.sh --setup`.
+3. Run the gate: `./verify.sh`.
+   Expected last line: `OK unofficial-appwrite-query-go: 97/97`.
+4. Check the corpus checksums: `sha256sum -c testdata/SHA256SUMS`.
+   Expected: every line ends with `OK`.
+5. Read `EVIDENCE.md`: every published number has its command and the hash of the artifact it came from.
+
+## What the gate proves
+
+The port and the pinned PHP reference produce the same JSON bytes on 97
+documented inputs. The speed gain here is small and the repository says so: the
+claim is in `bench/PUBLIC.json`, with the run data in
+`bench/evidence/results.json`.
+
+## If it fails
+
+The gate is fail-closed: a missing tool, a missing image or one wrong byte
+stops it with a non-zero exit. Nothing falls back silently.
