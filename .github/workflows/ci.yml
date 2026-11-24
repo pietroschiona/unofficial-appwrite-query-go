@@ -7,6 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     env:
       EXPECTED_CASES: '97'
     steps:
@@ -14,6 +15,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.1'
+      - name: reference image
+        run: docker pull php:8.4-cli@sha256:6b13a8678b38ca38e4e3950be57b664ed8c8706131a0586111f68792aede4c58
       - name: build
         working-directory: port
         run: |
@@ -40,3 +43,7 @@ jobs:
           test "${PIPESTATUS[0]}" -eq 0
           grep -q -- '--- PASS: TestCorpusParity' corpus.log
           grep -q "cases: ${EXPECTED_CASES}" corpus.log
+      - name: verify
+        run: |
+          ./verify.sh --setup
+          ./verify.sh
