@@ -52,8 +52,10 @@ git -C upstream-checkout checkout 2c6226025a58c3d29c50a0def50a872abd693298
 # OK unofficial-appwrite-query-go: 97/97 (oracle)
 ```
 
-Neither command edits the repository. `--setup` writes only to
-`${XDG_CACHE_HOME:-$HOME/.cache}/unofficial-appwrite-query-go`.
+Neither command changes a tracked file. `--setup` builds `port/bin/query` and
+`port/bin/bench` (gitignored) and writes the toolchain state to
+`${XDG_CACHE_HOME:-$HOME/.cache}/unofficial-appwrite-query-go`. The no-flag run
+compiles and runs the Go tests, so it needs a Go toolchain too.
 `testdata/SHA256SUMS` records every input, expected output and vendored file.
 
 ## Use it
@@ -86,9 +88,9 @@ The benchmark compares the upstream PHP builder with this port on the same
 machine, using an in-process loop metric (`loop_ns`) that excludes process and
 container startup. On the development machine the recorded 20-run median is
 **1.40×**; repeated measurements have ranged from **1.2× to 1.45×**. Treat the
-claim as **about 1.4×**, not a precise constant. The numbers and raw samples
-are in [bench/REPORT.md](bench/REPORT.md) and
-`bench/evidence/results.json`.
+claim as **about 1.4×**, not a precise constant. The numbers are in
+[bench/REPORT.md](bench/REPORT.md) and `bench/evidence/results.json` holds the
+aggregate (median and p95), not the individual runs.
 
 ![Measured speedup](docs/img/speedup.svg)
 

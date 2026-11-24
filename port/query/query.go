@@ -134,7 +134,7 @@ func isArray(raw json.RawMessage) bool {
 // verbatim, which keeps the hot path allocation-free.
 func norm(raw json.RawMessage) (json.RawMessage, error) {
 	if raw == nil {
-		return nil, nil
+		return nil, errors.New("missing argument")
 	}
 	s := bytes.TrimSpace(raw)
 	var buf bytes.Buffer
@@ -314,16 +314,51 @@ func canonNumber(buf *bytes.Buffer, s []byte, i int) (int, error) {
 		buf.Write(tok)
 		return i, nil
 	}
-	if f == math.Trunc(f) && math.Abs(f) < 1e21 {
-		buf.WriteString(strconv.FormatInt(int64(f), 10))
+	if f == 0 && math.Signbit(f) {
+		buf.WriteString("-0")
 		return i, nil
 	}
-	buf.WriteString(strconv.FormatFloat(f, 'f', -1, 64))
+	if f == math.Trunc(f) && math.Abs(f) < 1e21 {
+		if f >= math.MinInt64 && f <= math.MaxInt64 {
+			buf.WriteString(strconv.FormatInt(int64(f), 10))
+			return i, nil
+		}
+	}
+	buf.WriteString(phpFloat(f))
 	return i, nil
 }
 
+// phpFloat formats a float the way PHP's json_encode does with the default
+// serialize_precision=-1: shortest round-trip digits, plain notation for
+// 1e-4 <= |x| < 1e17, exponent notation outside it, and -0 kept as "-0".
+// Go's own 'g' uses different thresholds, so this is spelled out.
+func phpFloat(f float64) string {
+	if f == 0 {
+		if math.Signbit(f) {
+			return "-0"
+		}
+		return "0"
+	}
+	abs := math.Abs(f)
+	if abs >= 1e17 || abs < 1e-4 {
+		mant, exp, _ := strings.Cut(strconv.FormatFloat(f, 'e', -1, 64), "e")
+		if !strings.Contains(mant, ".") {
+			mant += ".0"
+		}
+		digits := strings.TrimLeft(exp[1:], "0")
+		if digits == "" {
+			digits = "0"
+		}
+		return mant + "e" + exp[:1] + digits
+	}
+	return strconv.FormatFloat(f, 'f', -1, 64)
+}
+
 func scalarValues(raw json.RawMessage) (json.RawMessage, error) {
-	if raw == nil || strings.TrimSpace(string(raw)) == "null" {
+	if raw == nil {
+		return nil, errors.New("missing value argument")
+	}
+	if strings.TrimSpace(string(raw)) == "null" {
 		return nil, nil
 	}
 	if isArray(raw) {
@@ -350,7 +385,7 @@ func arrayOf(parts ...json.RawMessage) (json.RawMessage, error) {
 
 func arrayValue(raw json.RawMessage) (json.RawMessage, error) {
 	if raw == nil {
-		return nil, nil
+		return nil, errors.New("missing list argument")
 	}
 	if !isArray(raw) {
 		return nil, errors.New("expected array argument")
@@ -390,9 +425,12 @@ func attrValues(req Request, method string, values json.RawMessage) ([]byte, err
 	if err != nil {
 		return nil, err
 	}
-	v, err := norm(values)
-	if err != nil {
-		return nil, err
+	var v json.RawMessage
+	if values != nil {
+		v, err = norm(values)
+		if err != nil {
+			return nil, err
+		}
 	}
 	return encodePayload(payload{Method: method, Attribute: &a, Values: v})
 }
@@ -497,6 +535,10 @@ func aggregate(req Request, method string) ([]byte, error) {
 			return nil, err
 		}
 		a = s
+	} else if method == "sum" {
+		// PHP Query::sum requires the attribute; count does not. Inventing "*"
+		// here would answer a question the caller never asked.
+		return nil, errors.New("missing attribute argument")
 	}
 	alias := ""
 	if raw := arg(req.Args, 1); raw != nil {

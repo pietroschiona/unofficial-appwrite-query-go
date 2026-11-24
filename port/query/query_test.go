@@ -73,6 +73,21 @@ func TestCanonicalization(t *testing.T) {
 			in:   `{"m":"equal","args":["attr",1.0]}`,
 			want: `{"method":"equal","attribute":"attr","values":[1]}`,
 		},
+		{
+			name: "large-integral-float",
+			in:   `{"m":"equal","args":["attr",1e19]}`,
+			want: `{"method":"equal","attribute":"attr","values":[1.0e+19]}`,
+		},
+		{
+			name: "small-float",
+			in:   `{"m":"equal","args":["attr",1e-7]}`,
+			want: `{"method":"equal","attribute":"attr","values":[1.0e-7]}`,
+		},
+		{
+			name: "negative-zero",
+			in:   `{"m":"equal","args":["attr",-0.0]}`,
+			want: `{"method":"equal","attribute":"attr","values":[-0]}`,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -86,6 +101,30 @@ func TestCanonicalization(t *testing.T) {
 			}
 			if string(got) != tc.want {
 				t.Fatalf("got %s want %s", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestFailsClosed pins the promise README and VERIFY make: a request that is
+// missing a required argument is an error, never a payload with a hole in it.
+func TestFailsClosed(t *testing.T) {
+	cases := []struct{ name, in string }{
+		{"between-without-upper", `{"m":"between","args":["a",1]}`},
+		{"distance-without-radius", `{"m":"distanceEqual","args":["p",[1,2]]}`},
+		{"sum-without-attribute", `{"m":"sum","args":[]}`},
+		{"containsAny-without-values", `{"m":"containsAny","args":["a"]}`},
+		{"select-without-queries", `{"m":"select","args":["a"]}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var req query.Request
+			if err := json.Unmarshal([]byte(tc.in), &req); err != nil {
+				t.Fatal(err)
+			}
+			got, err := query.Handle(req)
+			if err == nil {
+				t.Fatalf("missing argument accepted, got %s", got)
 			}
 		})
 	}
