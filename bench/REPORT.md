@@ -46,3 +46,5 @@ the claim as "about 1.4×", not a precise constant.
   command fails; it does not fall back silently.
 - A 1.4× number is not a headline. The showcase claim is byte-identical
   behaviour on a reference corpus, plus an honest, reproducible measurement.
+
+Canonical claim (source: `bench/PUBLIC.json`): **about 1.4×**.
