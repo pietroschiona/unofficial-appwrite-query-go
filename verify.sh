@@ -34,6 +34,11 @@ pin() {
   grep -oE '`[0-9a-f]{40}`' UPSTREAM.md | head -n 1 | tr -d '`'
 }
 
+source_hash() {
+  git ls-files -- port go.mod | grep -E '\.go$|^go\.mod$' \
+    | sort | xargs sha256sum | sha256sum | awk '{print $1}'
+}
+
 setup() {
   start=$(date +%s)
   command -v go >/dev/null 2>&1 || die "go not found in PATH"
@@ -41,6 +46,7 @@ setup() {
   (cd port && go build -trimpath -o bin/query ./cmd/query)
   (cd port && go build -trimpath -o bin/bench ./cmd/bench)
   sha256sum "$BIN" | awk '{print $1}' > "$CACHE/binary.sha256"
+  source_hash > "$CACHE/source.sha256"
   git rev-parse HEAD > "$CACHE/head"
   if ! docker image inspect "$IMG" >/dev/null 2>&1; then
     docker pull "$IMG"
@@ -49,10 +55,12 @@ setup() {
 }
 
 check_cache() {
-  [ -f "$CACHE/binary.sha256" ] && [ -f "$CACHE/head" ] \
+  [ -f "$CACHE/binary.sha256" ] && [ -f "$CACHE/head" ] && [ -f "$CACHE/source.sha256" ] \
     || die "no setup in $CACHE; run ./verify.sh --setup first"
   [ "$(git rev-parse HEAD)" = "$(cat "$CACHE/head")" ] \
     || die "HEAD differs from setup; run ./verify.sh --setup"
+  [ "$(source_hash)" = "$(cat "$CACHE/source.sha256")" ] \
+    || die "source differs from setup; run ./verify.sh --setup"
   [ "$(sha256sum "$BIN" | awk '{print $1}')" = "$(cat "$CACHE/binary.sha256")" ] \
     || die "binary differs from setup; run ./verify.sh --setup"
 }

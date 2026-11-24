@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pietroschiona/unofficial-appwrite-query-go/query"
+	"github.com/pietroschiona/unofficial-appwrite-query-go/port/query"
 )
 
 // TestCorpusParity compares the port with outputs recorded from the upstream

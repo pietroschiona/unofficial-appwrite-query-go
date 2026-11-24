@@ -26,9 +26,12 @@ flowchart LR
   F -->|different| H[FAIL]
 ```
 
-Both sides receive the same input. The expected bytes were recorded from the
-upstream PHP code before the port existed; the comparison is byte for byte,
-including the exit code.
+Both sides receive the same input. The expected bytes were recorded by running
+the upstream PHP code through the pinned image, and their hashes are in
+`testdata/SHA256SUMS`, so a reader can re-derive them from the upstream
+checkout. The comparison is byte for byte; the exit code is compared too when a
+case records one in `testdata/expected/<case>.code` (no case here does: all 97
+are valid requests and exit 0).
 
 ## Verify in five minutes
 
@@ -61,7 +64,7 @@ compiles and runs the Go tests, so it needs a Go toolchain too.
 ## Use it
 
 ```go
-import "github.com/pietroschiona/unofficial-appwrite-query-go/query"
+import "github.com/pietroschiona/unofficial-appwrite-query-go/port/query"
 ```
 
 ```go
@@ -88,9 +91,10 @@ The benchmark compares the upstream PHP builder with this port on the same
 machine, using an in-process loop metric (`loop_ns`) that excludes process and
 container startup. On the development machine the recorded 20-run median is
 **1.40×**; repeated measurements have ranged from **1.2× to 1.45×**. Treat the
-claim as **about 1.4×**, not a precise constant. The numbers are in
-[bench/REPORT.md](bench/REPORT.md) and `bench/evidence/results.json` holds the
-aggregate (median and p95), not the individual runs.
+claim as **about 1.4×**, not a precise constant. The method and per-case
+numbers are in [bench/REPORT.md](bench/REPORT.md); `bench/evidence/results.json`
+holds the recorded run's medians, p95 and 1.2× floor, and a fresh
+`./bench/run.sh` writes the per-run samples to `bench/results.json`.
 
 ![Measured speedup](docs/img/speedup.svg)
 

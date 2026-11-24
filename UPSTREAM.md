@@ -11,6 +11,18 @@
 | Ported file | `src/Appwrite/Query.php` |
 | Ported file SHA-256 | `76f299842274baa2fd0af592992b6e211c9c9e5f9c7136e7ab7351c527dfe526` |
 
+## License check
+
+`LICENSE` is the upstream BSD-3-Clause text. Checked 2026-11-24:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/appwrite/sdk-for-php/2c6226025a58c3d29c50a0def50a872abd693298/LICENSE | sha256sum
+# 303c6843e7266554669df90c09cdddb644c71c4dd0cf20489d1ed1ee8107bbed
+```
+
+The copy here differs only by a trailing newline (`f56e3211…`); the wording is
+unchanged.
+
 ## What was ported
 
 `port/query` implements the query builder exposed by `Appwrite\Query`: the

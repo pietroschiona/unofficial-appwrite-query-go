@@ -9,7 +9,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/pietroschiona/unofficial-appwrite-query-go/query"
+	"github.com/pietroschiona/unofficial-appwrite-query-go/port/query"
 )
 
 func main() {
@@ -23,10 +23,18 @@ func main() {
 		defer f.Close()
 		in = f
 	}
+	if err := run(in, os.Stdout); err != nil {
+		os.Stderr.WriteString(err.Error())
+		os.Exit(2)
+	}
+}
+
+// run is the whole CLI behaviour, with stdout injected so a flush error is
+// testable. It returns nil only after the buffered output reached the writer.
+func run(in io.Reader, stdout io.Writer) error {
 	sc := bufio.NewScanner(in)
 	sc.Buffer(make([]byte, 0, 1<<20), 1<<20)
-	out := bufio.NewWriter(os.Stdout)
-	defer out.Flush()
+	out := bufio.NewWriter(stdout)
 	for sc.Scan() {
 		line := sc.Bytes()
 		if len(line) == 0 {
@@ -34,25 +42,21 @@ func main() {
 		}
 		var req query.Request
 		if err := json.Unmarshal(line, &req); err != nil {
-			os.Stderr.WriteString(err.Error())
-			os.Exit(2)
+			return err
 		}
 		res, err := query.Handle(req)
 		if err != nil {
-			os.Stderr.WriteString(err.Error())
-			os.Exit(2)
+			return err
 		}
 		if _, err := out.Write(res); err != nil {
-			os.Stderr.WriteString(err.Error())
-			os.Exit(2)
+			return err
 		}
 		if err := out.WriteByte('\n'); err != nil {
-			os.Stderr.WriteString(err.Error())
-			os.Exit(2)
+			return err
 		}
 	}
 	if err := sc.Err(); err != nil && err != io.EOF {
-		os.Stderr.WriteString(err.Error())
-		os.Exit(2)
+		return err
 	}
+	return out.Flush()
 }
