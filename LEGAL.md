@@ -1,21 +1,21 @@
-# Licenza e distribuzione
+# Licence and distribution
 
-## Licenza in ingresso
+## Inbound licence
 
 **BSD-3-Clause** — Appwrite, Copyright (c) 2026 Appwrite (https://appwrite.io) and individual
-contributors. Il testo integrale è riprodotto verbatim in `LICENSE`.
+contributors. The full text is reproduced verbatim in `LICENSE`.
 
-## Licenza in uscita
+## Outbound licence
 
-**BSD-3-Clause**, la stessa del monte sorgente. Port indipendente in Go del query builder.
+**BSD-3-Clause**, the same as upstream. An independent Go port of the query builder.
 
-## Obblighi
+## Obligations
 
-- Conservare copyright e lista delle condizioni nel sorgente e nella documentazione (`LICENSE`,
-  `NOTICE`).
-- Non usare il nome «Appwrite» per promuovere prodotti derivati senza permesso (clausola 3).
-- Nessuna garanzia.
+- Keep the copyright notice and the list of conditions in the source and in the documentation
+  (`LICENSE`, `NOTICE`).
+- Do not use the name "Appwrite" to promote derived products without permission (clause 3).
+- No warranty.
 
-## Uso commerciale
+## Commercial use
 
-Consentito senza condizioni ulteriori oltre agli obblighi sopra.
+Permitted without further conditions beyond the obligations above.
