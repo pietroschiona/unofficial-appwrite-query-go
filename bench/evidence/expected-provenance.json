@@ -1,0 +1,499 @@
+{
+  "generated": "2026-11-24",
+  "command": "sh bench/oracle.sh <case>",
+  "upstream": {
+    "repository": "https://github.com/appwrite/sdk-for-php",
+    "commit": "2c6226025a58c3d29c50a0def50a872abd693298",
+    "files": {
+      "src/Appwrite/Query.php": "76f299842274baa2fd0af592992b6e211c9c9e5f9c7136e7ab7351c527dfe526"
+    }
+  },
+  "runtime": "php:8.4-cli@sha256:6b13a8678b38ca38e4e3950be57b664ed8c8706131a0586111f68792aede4c58",
+  "cases": [
+    {
+      "case": "testdata/corpus/001-equal.json",
+      "expected": "testdata/expected/001-equal.out",
+      "sha256": "f054855b27d0ded0e2089d1b8314ac1779b2f1404e748acf3f5a7fd319d30534"
+    },
+    {
+      "case": "testdata/corpus/002-equal-int.json",
+      "expected": "testdata/expected/002-equal-int.out",
+      "sha256": "fb142c3b5b69c56dbe05762f5f9bcbc2a1f1c99dbea3abf1633f2f62d46f96e3"
+    },
+    {
+      "case": "testdata/corpus/003-equal-float.json",
+      "expected": "testdata/expected/003-equal-float.out",
+      "sha256": "47e19b6bd96d0e499d2c99eb5e4b330157fc26ada04ec3882f654fd66eb95da9"
+    },
+    {
+      "case": "testdata/corpus/004-equal-bool.json",
+      "expected": "testdata/expected/004-equal-bool.out",
+      "sha256": "5130c7c1f63e0d7c2f814a061e85c7bb5a76fd7cd90e91d73ed1096326bf08ac"
+    },
+    {
+      "case": "testdata/corpus/005-equal-list.json",
+      "expected": "testdata/expected/005-equal-list.out",
+      "sha256": "faf91ec0033d4614b8d897e6bc113afe9e0096ecc796df905e12e17c40305988"
+    },
+    {
+      "case": "testdata/corpus/006-not-equal.json",
+      "expected": "testdata/expected/006-not-equal.out",
+      "sha256": "75543e8e6da939878771b7b631061631e12ab248f392a1489fe748c9180a3e38"
+    },
+    {
+      "case": "testdata/corpus/007-less-than.json",
+      "expected": "testdata/expected/007-less-than.out",
+      "sha256": "becdcb71d675a2040a800eec02e2bbbbf7480f53cecd378768c5e3ea38edabb1"
+    },
+    {
+      "case": "testdata/corpus/008-less-than-equal.json",
+      "expected": "testdata/expected/008-less-than-equal.out",
+      "sha256": "6c6d03f90fe2bc4cb12d933351fcbd41956835b4fd66e3a756c4908e03645e46"
+    },
+    {
+      "case": "testdata/corpus/009-greater-than.json",
+      "expected": "testdata/expected/009-greater-than.out",
+      "sha256": "ac38fb4ee271c9aaf3bd96ca518d474343a1618f89c4a42b4bc4a6e88cc15d89"
+    },
+    {
+      "case": "testdata/corpus/010-greater-than-equal.json",
+      "expected": "testdata/expected/010-greater-than-equal.out",
+      "sha256": "729d403ef5d7d913b254861cc76ba374de15bbe792bd23932a13da9a44878818"
+    },
+    {
+      "case": "testdata/corpus/011-search.json",
+      "expected": "testdata/expected/011-search.out",
+      "sha256": "2dc2c95cc156f899401dfef1a6c7718237f8e307226a75befabd1d66899d60dc"
+    },
+    {
+      "case": "testdata/corpus/012-is-null.json",
+      "expected": "testdata/expected/012-is-null.out",
+      "sha256": "e8c986d53fb944211caf76862e522fc3c0abe4d0a2de897772615721149308e5"
+    },
+    {
+      "case": "testdata/corpus/013-is-not-null.json",
+      "expected": "testdata/expected/013-is-not-null.out",
+      "sha256": "5a64c9542fb7ede558c36338649e0e20d45de35c686ae50f27288c139ae4d838"
+    },
+    {
+      "case": "testdata/corpus/014-between-int.json",
+      "expected": "testdata/expected/014-between-int.out",
+      "sha256": "94fa35143998251e0fe25fdbd51f6788a526eaffa65c3a49fc0887105c434df9"
+    },
+    {
+      "case": "testdata/corpus/015-between-double.json",
+      "expected": "testdata/expected/015-between-double.out",
+      "sha256": "7d6a7a24d8c04053f04faf56efb0debf6cfe92772d3c0e0ae5bec6924901fa0d"
+    },
+    {
+      "case": "testdata/corpus/016-between-string.json",
+      "expected": "testdata/expected/016-between-string.out",
+      "sha256": "0acf92e09008b5d7902733dfa15d1ff51dca52019f2e289eb87b09b61c64c46d"
+    },
+    {
+      "case": "testdata/corpus/017-starts-with.json",
+      "expected": "testdata/expected/017-starts-with.out",
+      "sha256": "7156dddd4f2f73375e7a58c48c40b89a8a25a5939ad564b04bb405ceb6244404"
+    },
+    {
+      "case": "testdata/corpus/018-ends-with.json",
+      "expected": "testdata/expected/018-ends-with.out",
+      "sha256": "41935b50ff8db6a2b2b451e0a61ae3d26974978e9125f50f207912c718136d29"
+    },
+    {
+      "case": "testdata/corpus/019-select.json",
+      "expected": "testdata/expected/019-select.out",
+      "sha256": "f5ea3b0b3bcac83e0f728606d386592c9010cfd2ededc62b66759fd00825c0b0"
+    },
+    {
+      "case": "testdata/corpus/020-cursor-after.json",
+      "expected": "testdata/expected/020-cursor-after.out",
+      "sha256": "56d7473fd59f961225b3070c4aacc5f608af98a785e1c455a494304743217370"
+    },
+    {
+      "case": "testdata/corpus/021-cursor-before.json",
+      "expected": "testdata/expected/021-cursor-before.out",
+      "sha256": "3bd21e69d7957b603381d06b23af5daf1cc84805cfaaa755a4351dc5c45697bd"
+    },
+    {
+      "case": "testdata/corpus/022-order-asc.json",
+      "expected": "testdata/expected/022-order-asc.out",
+      "sha256": "c80cdfb1f8b18a75cbd678a197732ae03759df3d8860c670dcbbee0d81829bd0"
+    },
+    {
+      "case": "testdata/corpus/023-order-desc.json",
+      "expected": "testdata/expected/023-order-desc.out",
+      "sha256": "c6d054468262a397a10bbba673b079b6d7182e7a042ab2dafeb599bc72da25a3"
+    },
+    {
+      "case": "testdata/corpus/024-order-random.json",
+      "expected": "testdata/expected/024-order-random.out",
+      "sha256": "bd74a269007a788680e786cc39bce754ac3085eab6c894a081fa56d5f698c8f2"
+    },
+    {
+      "case": "testdata/corpus/025-limit.json",
+      "expected": "testdata/expected/025-limit.out",
+      "sha256": "571c8980c08a7c4577d5f1f2ebd175716dd9b121f7449f3baa1b3e3293d697b0"
+    },
+    {
+      "case": "testdata/corpus/026-offset.json",
+      "expected": "testdata/expected/026-offset.out",
+      "sha256": "81b307113c81cd6886f901b01f6a5a77c0e7654f4cd464e320bcc5f6781f3eae"
+    },
+    {
+      "case": "testdata/corpus/027-contains.json",
+      "expected": "testdata/expected/027-contains.out",
+      "sha256": "dc46f758f803007baf3b03c5d740d1490bb496614cad6f26b95353db20c497a3"
+    },
+    {
+      "case": "testdata/corpus/028-contains-any.json",
+      "expected": "testdata/expected/028-contains-any.out",
+      "sha256": "e5b14f3866a912a66a8a96488ed326adce5e2cc7bf97e0597d3c1571b329346b"
+    },
+    {
+      "case": "testdata/corpus/029-contains-all.json",
+      "expected": "testdata/expected/029-contains-all.out",
+      "sha256": "c8832182a7c8a535e6106b4f4ca6b69e49efae0bcb21b73309f241b740b54c3f"
+    },
+    {
+      "case": "testdata/corpus/030-not-contains.json",
+      "expected": "testdata/expected/030-not-contains.out",
+      "sha256": "566da2be5ec30ce4988d1e50c2376e5774c87ad8a02c4feca14d94459ade9ebf"
+    },
+    {
+      "case": "testdata/corpus/031-not-search.json",
+      "expected": "testdata/expected/031-not-search.out",
+      "sha256": "f9873d6b387d510311d8e2e39a9022da9282ff493758bd15f580ae8b098d0293"
+    },
+    {
+      "case": "testdata/corpus/032-not-between.json",
+      "expected": "testdata/expected/032-not-between.out",
+      "sha256": "ec63375673c28ee16706ac15aef82da1e988f57ffff9e0ffd76eeacdeffaa8d9"
+    },
+    {
+      "case": "testdata/corpus/033-not-starts-with.json",
+      "expected": "testdata/expected/033-not-starts-with.out",
+      "sha256": "ae3476270f4f2e137ad15f4c6f26c52ed4f09f4469c706010ae32039c89b8b40"
+    },
+    {
+      "case": "testdata/corpus/034-not-ends-with.json",
+      "expected": "testdata/expected/034-not-ends-with.out",
+      "sha256": "d49b5f345ba3f5b0d2a434e4a3149d93456be84997e376f5204f7948d105102c"
+    },
+    {
+      "case": "testdata/corpus/035-regex.json",
+      "expected": "testdata/expected/035-regex.out",
+      "sha256": "0c38083c117b94e8e5bd470924125991eb75b61fed433cfbea4dfca14e097984"
+    },
+    {
+      "case": "testdata/corpus/036-exists.json",
+      "expected": "testdata/expected/036-exists.out",
+      "sha256": "f9f376870ab98fad84882e3ab01ea681f710f34d531bd847dda530dea30c1136"
+    },
+    {
+      "case": "testdata/corpus/037-not-exists.json",
+      "expected": "testdata/expected/037-not-exists.out",
+      "sha256": "ba58c321b11438dcb919130dab8d6e5320a68bec999561076892e736617ac98e"
+    },
+    {
+      "case": "testdata/corpus/038-created-before.json",
+      "expected": "testdata/expected/038-created-before.out",
+      "sha256": "966d908f53af8e07aa74b772217eb76e6c9af323dce2d7585415aa269120005e"
+    },
+    {
+      "case": "testdata/corpus/039-created-after.json",
+      "expected": "testdata/expected/039-created-after.out",
+      "sha256": "730ff755ebb62906e9e42573355449f609d22712f1dc0c4c6db6d0b25220ec5a"
+    },
+    {
+      "case": "testdata/corpus/040-created-between.json",
+      "expected": "testdata/expected/040-created-between.out",
+      "sha256": "d099ae399a05656d03aab38707de3c749755e52f253104472e6070d849c1c220"
+    },
+    {
+      "case": "testdata/corpus/041-updated-before.json",
+      "expected": "testdata/expected/041-updated-before.out",
+      "sha256": "bdf76c921fe9e063fbc07527199c907956cfb203f2ec654c4327f21d02e82c91"
+    },
+    {
+      "case": "testdata/corpus/042-updated-after.json",
+      "expected": "testdata/expected/042-updated-after.out",
+      "sha256": "54a3e6a500c091723f7678d7dc5480263b265c130ec2534abe623de8c90baf58"
+    },
+    {
+      "case": "testdata/corpus/043-updated-between.json",
+      "expected": "testdata/expected/043-updated-between.out",
+      "sha256": "218917afa07a8c621f8f77ec384de01090108f2f656fca12069ff71c0ab74889"
+    },
+    {
+      "case": "testdata/corpus/044-or.json",
+      "expected": "testdata/expected/044-or.out",
+      "sha256": "84fde804757b487121b18c91497f2e88907a84980baae593e6904d2c624c04b5"
+    },
+    {
+      "case": "testdata/corpus/045-and.json",
+      "expected": "testdata/expected/045-and.out",
+      "sha256": "9affbe81ba7e4b4cc19d29aebbd9aec8a56044025c74a1ed45e896d292f93272"
+    },
+    {
+      "case": "testdata/corpus/046-elem-match.json",
+      "expected": "testdata/expected/046-elem-match.out",
+      "sha256": "20a7bdc5b39cbc660f9abe9e271c1406172c1063e98479e61a806d3dc38babf0"
+    },
+    {
+      "case": "testdata/corpus/047-relationship.json",
+      "expected": "testdata/expected/047-relationship.out",
+      "sha256": "4575c6c413d1b3ffd12acfbcf26b092d5e59f5101e3f1578fd87e1f28551455e"
+    },
+    {
+      "case": "testdata/corpus/048-distance-equal.json",
+      "expected": "testdata/expected/048-distance-equal.out",
+      "sha256": "84945c75766447cd63812b58f81392afd39daf0b29dbb4d1ddf966ea328fd508"
+    },
+    {
+      "case": "testdata/corpus/049-distance-not-equal.json",
+      "expected": "testdata/expected/049-distance-not-equal.out",
+      "sha256": "ef9ef18f2a3b717a79935dd9895ed408ef0f054f188b7d6d2ad058fc9f4eaab0"
+    },
+    {
+      "case": "testdata/corpus/050-distance-greater.json",
+      "expected": "testdata/expected/050-distance-greater.out",
+      "sha256": "b2898593b979339f1bb83e184c61e6f636f17181797dc5cbc349d2b01a522838"
+    },
+    {
+      "case": "testdata/corpus/051-distance-less.json",
+      "expected": "testdata/expected/051-distance-less.out",
+      "sha256": "8d826e1d45aefddbff1b3035dd18adbd337e16e30eb473a837a15434974a37d3"
+    },
+    {
+      "case": "testdata/corpus/052-vector-dot.json",
+      "expected": "testdata/expected/052-vector-dot.out",
+      "sha256": "46f7feea65683522db0639ab10b1afd4a8eaac736ece3f8284696b7eafa7d137"
+    },
+    {
+      "case": "testdata/corpus/053-vector-cosine.json",
+      "expected": "testdata/expected/053-vector-cosine.out",
+      "sha256": "e7456edd4690ee658c08895211d8d49a0f27f72373991bdfa426172078919166"
+    },
+    {
+      "case": "testdata/corpus/054-vector-euclidean.json",
+      "expected": "testdata/expected/054-vector-euclidean.out",
+      "sha256": "c88ae566ab4ce5055ceb50ca2f57daf3fe2abe1139349b72070efa9742b303cf"
+    },
+    {
+      "case": "testdata/corpus/055-intersects.json",
+      "expected": "testdata/expected/055-intersects.out",
+      "sha256": "aa1054d2c11c53f6eca4e309f0c48f7b5d919a0dd18ac4f6adff4e6f9a6c2f85"
+    },
+    {
+      "case": "testdata/corpus/056-not-intersects.json",
+      "expected": "testdata/expected/056-not-intersects.out",
+      "sha256": "1664f42c391befa7028b9e0a4cecc984576ad40c64af5f1f77f4b2ae46889968"
+    },
+    {
+      "case": "testdata/corpus/057-crosses.json",
+      "expected": "testdata/expected/057-crosses.out",
+      "sha256": "de95279071a62bd41cfa90c83aae38c52ded612c2e7ae32a908b1670c0903906"
+    },
+    {
+      "case": "testdata/corpus/058-not-crosses.json",
+      "expected": "testdata/expected/058-not-crosses.out",
+      "sha256": "292b64603fd1366de28c5be4f6911ff174fca5f1275c98c2eae414790690b311"
+    },
+    {
+      "case": "testdata/corpus/059-overlaps.json",
+      "expected": "testdata/expected/059-overlaps.out",
+      "sha256": "fa51044d783ff601f858985fd33b6bfa970b628584f6ed47826ce30b1d6210eb"
+    },
+    {
+      "case": "testdata/corpus/060-not-overlaps.json",
+      "expected": "testdata/expected/060-not-overlaps.out",
+      "sha256": "9f792fddc6124d17da5f836a6bcd26583137eca2020eac9a241f9d3b9c514fda"
+    },
+    {
+      "case": "testdata/corpus/061-touches.json",
+      "expected": "testdata/expected/061-touches.out",
+      "sha256": "a57ab1536ba1f1d2d0c7c414b56b8dd55fbf90da4e28e62dbf56e823b3b5d4a7"
+    },
+    {
+      "case": "testdata/corpus/062-not-touches.json",
+      "expected": "testdata/expected/062-not-touches.out",
+      "sha256": "e57164ffadf5276706b5d32f4bb11578b47b48e32da95a5f91628ad5a635e2d7"
+    },
+    {
+      "case": "testdata/corpus/063-count.json",
+      "expected": "testdata/expected/063-count.out",
+      "sha256": "c1148d38cb662381058114e4ce5dc9d4ef032c3d3eca1c49a4c6bb673fd610e0"
+    },
+    {
+      "case": "testdata/corpus/064-count-alias.json",
+      "expected": "testdata/expected/064-count-alias.out",
+      "sha256": "0f32d0df7548d714362a65e42062016fa7d0995096e98ea60edb92cf155650a1"
+    },
+    {
+      "case": "testdata/corpus/065-count-distinct.json",
+      "expected": "testdata/expected/065-count-distinct.out",
+      "sha256": "e1e706317f50ba45de93122e49c672b671fe6a7d8e58438f5c45be32827801c4"
+    },
+    {
+      "case": "testdata/corpus/066-sum.json",
+      "expected": "testdata/expected/066-sum.out",
+      "sha256": "f4e81fdf94557de5a926ac48ed3d895d68b05c72d2dce9a49bf2e1a9078a8eb7"
+    },
+    {
+      "case": "testdata/corpus/067-avg.json",
+      "expected": "testdata/expected/067-avg.out",
+      "sha256": "dadd3a76d80b3dd8c4e6787608a166383b73aec580fade2aaf1d528a91b7c166"
+    },
+    {
+      "case": "testdata/corpus/068-min.json",
+      "expected": "testdata/expected/068-min.out",
+      "sha256": "cdfbae1fc92794ece007611aabebe96591b0b589f863d2e7e0bbbeed6b818e54"
+    },
+    {
+      "case": "testdata/corpus/069-max.json",
+      "expected": "testdata/expected/069-max.out",
+      "sha256": "dce8e89a8e0094ec72f2ef3cd0651e01319c7900a5b9fd6f8a74b1875d0f678d"
+    },
+    {
+      "case": "testdata/corpus/070-stddev.json",
+      "expected": "testdata/expected/070-stddev.out",
+      "sha256": "6209b67c12b1262fc7e9e26fc7ceee185b242e07b7b7dc5110f2fb370434b2c0"
+    },
+    {
+      "case": "testdata/corpus/071-stddev-pop.json",
+      "expected": "testdata/expected/071-stddev-pop.out",
+      "sha256": "0f21d0c6222fec0d42592f26b2b6286b5d469046a4aff12391cc0b16ace776d8"
+    },
+    {
+      "case": "testdata/corpus/072-stddev-samp.json",
+      "expected": "testdata/expected/072-stddev-samp.out",
+      "sha256": "49a288e186e7cca9ae5a52cafe8fb0509349bd918ca8b228c3ad2af1964a5ee9"
+    },
+    {
+      "case": "testdata/corpus/073-variance.json",
+      "expected": "testdata/expected/073-variance.out",
+      "sha256": "cfd8f72972f7a3f649e17108507a34676576024697349947bfade7a62529fbed"
+    },
+    {
+      "case": "testdata/corpus/074-var-pop.json",
+      "expected": "testdata/expected/074-var-pop.out",
+      "sha256": "722fb2c840611edd11101debefde22339bcdd4a5b26bbb2bbd60eb309a9e74df"
+    },
+    {
+      "case": "testdata/corpus/075-var-samp.json",
+      "expected": "testdata/expected/075-var-samp.out",
+      "sha256": "0628b935f5f8c06665db0ac77861b8b56e0521e3ac9b236fa95abaed032ad001"
+    },
+    {
+      "case": "testdata/corpus/076-bit-and.json",
+      "expected": "testdata/expected/076-bit-and.out",
+      "sha256": "a932f9f48d5dc679973a410ba91c4fbf335434435f1fab3601931ddc113c4ddd"
+    },
+    {
+      "case": "testdata/corpus/077-bit-or.json",
+      "expected": "testdata/expected/077-bit-or.out",
+      "sha256": "78e5c8b204a5a91e2c48429e3794b5d183ae346a48a45cd40ef60fe1c3a02716"
+    },
+    {
+      "case": "testdata/corpus/078-bit-xor.json",
+      "expected": "testdata/expected/078-bit-xor.out",
+      "sha256": "e380b5e904152b4bd0cf39eca9e5f2a745013152bd3bca1e7cec85f22365e7a3"
+    },
+    {
+      "case": "testdata/corpus/079-group-by.json",
+      "expected": "testdata/expected/079-group-by.out",
+      "sha256": "4a054d3c7a96308c6e5c3861e795974c846f2457bd7f574592b158293b6e0fd2"
+    },
+    {
+      "case": "testdata/corpus/080-having.json",
+      "expected": "testdata/expected/080-having.out",
+      "sha256": "b96a9056bb4ec2f303ba0d51e0f72d798b472bdea7babbac0a37e1a0cd477971"
+    },
+    {
+      "case": "testdata/corpus/081-distinct.json",
+      "expected": "testdata/expected/081-distinct.out",
+      "sha256": "9a64400ba9fd1f5c5a66bc4aade4951e0f10ea22b13c66c5079a08a60671c606"
+    },
+    {
+      "case": "testdata/corpus/082-on.json",
+      "expected": "testdata/expected/082-on.out",
+      "sha256": "2bf567cb6c02110d08a387152c11a6b7349bbca44cf61e3032a56742543b15b0"
+    },
+    {
+      "case": "testdata/corpus/083-join.json",
+      "expected": "testdata/expected/083-join.out",
+      "sha256": "98a14aabec34d97ee23c00183e1e8910471181a3f5dab3060549b2a394ff2c6a"
+    },
+    {
+      "case": "testdata/corpus/084-join-nested.json",
+      "expected": "testdata/expected/084-join-nested.out",
+      "sha256": "b04d81cded5705196d220254fd492f8e24404ae5f310b90bcbee05ecd23e3435"
+    },
+    {
+      "case": "testdata/corpus/085-left-join.json",
+      "expected": "testdata/expected/085-left-join.out",
+      "sha256": "33433cd1d1582abbf7cd9453d738c55a7eef50dfbe146972268081c72649aba2"
+    },
+    {
+      "case": "testdata/corpus/086-right-join.json",
+      "expected": "testdata/expected/086-right-join.out",
+      "sha256": "4fe14bbe8aa3829a7449e918c20d94f626efd1400c5d903449f611141122a236"
+    },
+    {
+      "case": "testdata/corpus/087-full-outer-join.json",
+      "expected": "testdata/expected/087-full-outer-join.out",
+      "sha256": "5c6fe8dba18c9b1b90704235e613d77cd1e4c763e0c3dbabf673c7cb81c3e8a8"
+    },
+    {
+      "case": "testdata/corpus/088-cross-join.json",
+      "expected": "testdata/expected/088-cross-join.out",
+      "sha256": "0d44b86addcd88348f1f873cda0de6c7dc393565624fe356592c6e744f64a537"
+    },
+    {
+      "case": "testdata/corpus/089-covers.json",
+      "expected": "testdata/expected/089-covers.out",
+      "sha256": "b9c450795ba07d97bf4992299fb653ebb56eb300b922eb45f7fed054184f6df8"
+    },
+    {
+      "case": "testdata/corpus/090-not-covers.json",
+      "expected": "testdata/expected/090-not-covers.out",
+      "sha256": "dfe716df83a3ad51b08689c8d0e740bfe94aaa29eed611d68e494ea25a574124"
+    },
+    {
+      "case": "testdata/corpus/091-spatial-equals.json",
+      "expected": "testdata/expected/091-spatial-equals.out",
+      "sha256": "e1a6b092a9154a3107bf909135f9c0f21dc5fbfcc03f6b37b8c31031de8018cf"
+    },
+    {
+      "case": "testdata/corpus/092-not-spatial-equals.json",
+      "expected": "testdata/expected/092-not-spatial-equals.out",
+      "sha256": "628860105b479916e187f494199ed18cccf9809af6fc0262a7599645669ad306"
+    },
+    {
+      "case": "testdata/corpus/093-page.json",
+      "expected": "testdata/expected/093-page.out",
+      "sha256": "5ca1717d0b663d1ad3ca276e78de212e3302fd7ccc77c49e796ecdca1cd8c0f1"
+    },
+    {
+      "case": "testdata/corpus/094-page-default.json",
+      "expected": "testdata/expected/094-page-default.out",
+      "sha256": "f85a7f79ff28177d07161b9a7a150ac238908a4978c26b67c26d923828d96366"
+    },
+    {
+      "case": "testdata/corpus/095-unicode.json",
+      "expected": "testdata/expected/095-unicode.out",
+      "sha256": "7c95a2f004677442a054f3d2eaece0fc1223907608987b83a252d59db48d1885"
+    },
+    {
+      "case": "testdata/corpus/096-slash.json",
+      "expected": "testdata/expected/096-slash.out",
+      "sha256": "1a7e425b52a14f9cf78d5b882db2a6fca1e82e144a8b25514d5ee47221adb614"
+    },
+    {
+      "case": "testdata/corpus/097-null.json",
+      "expected": "testdata/expected/097-null.out",
+      "sha256": "a935e3377b044c32a4ecd8cd21e6df4dbffa6db17d9b132d0310d80e09d12ed6"
+    }
+  ]
+}

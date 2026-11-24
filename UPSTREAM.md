@@ -23,7 +23,7 @@ keys `method`, `attribute`, `values`, null and empty values omitted).
 upstream file, used only as the benchmark baseline and as the oracle source.
 Its hash is checked above; `sha256sum bench/php/upstream/Query.php` must match.
 
-## How the corpus was frozen
+## How the reference corpus was recorded
 
 1. `bench/php/oracle.php` loads the vendored upstream class.
 2. The 97 requests in `testdata/corpus` cover every public method, including
@@ -38,5 +38,5 @@ outside the corpus may differ.
 
 ## Known deviations
 
-None at the time of the freeze: all 97 cases are byte-identical. Any deviation
+None: all 97 cases are byte-identical. Any deviation
 is a bug unless it is listed here.

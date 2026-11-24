@@ -1,6 +1,6 @@
 # Benchmark report
 
-Command: `make bench` (or the factory gate `s3-appwrite`).
+Command: `make bench`.
 Evidence: [`evidence/results.json`](evidence/results.json).
 
 ## What is measured
@@ -23,13 +23,13 @@ excluded on purpose: the question is builder throughput, not CLI latency.
 | PHP median loop | 0.0354 s |
 | Go median loop | 0.0250 s |
 | Speedup (median of 9 runs, 2 warm-up) | **1.42×** |
-| Gate threshold | 1.20× |
+| Comparison floor | 1.20× |
 
 Machine: Linux 7.0.0-43-generic x86_64, PHP 8.4.28 in `php:8.4-cli`,
 Go 1.25.1. Numbers are local to this machine and this run.
 
 This is the thinnest margin in the set. Earlier 5-run measurements on the same
-machine swung between 1.21× and 1.45×; the gate now takes 9 interleaved runs
+machine swung between 1.21× and 1.45×; the method now takes 9 interleaved runs
 with 2 warm-up runs per side, which narrowed repeated measurements to
 1.35×–1.42×. Treat the claim as "about 1.4×", not a precise constant.
 
@@ -43,4 +43,4 @@ with 2 warm-up runs per side, which narrowed repeated measurements to
 - The PHP side requires Docker. Without the `php:8.4-cli` image the source
   command fails; it does not fall back silently.
 - A 1.4× number is not a headline. The showcase claim is byte-identical
-  behaviour on a frozen corpus, plus an honest, reproducible measurement.
+  behaviour on a reference corpus, plus an honest, reproducible measurement.

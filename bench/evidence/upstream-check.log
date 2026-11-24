@@ -1,0 +1,19 @@
+# Upstream check — unofficial-appwrite-query-go
+
+Checked: 2026-11-24
+
+- Repository: https://github.com/appwrite/sdk-for-php
+- Pinned commit in UPSTREAM.md: 2c6226025a58c3d29c50a0def50a872abd693298
+- Checkout HEAD: 2c6226025a58c3d29c50a0def50a872abd693298
+- Pin comparison: HEAD equals the pinned commit
+
+Command, run from the upstream checkout root:
+
+    sha256sum -c bench/evidence/upstream-files.sha256
+
+Output:
+
+    src/Appwrite/Query.php: OK
+
+The vendored copy `bench/php/upstream/Query.php` has the same SHA-256, so the
+oracle runs the file that the pinned upstream commit contains.

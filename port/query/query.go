@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-FileCopyrightText: 2026 Pietro Schiona
+
 // Package query is an independent Go port of Appwrite's query builder.
 // The public seam is a JSONL request/response protocol; see cmd/query.
 package query

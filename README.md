@@ -1,85 +1,111 @@
 # unofficial-appwrite-query-go
 
-An **unofficial, independent Go port** of the query builder shipped in
-[Appwrite's PHP SDK](https://github.com/appwrite/sdk-for-php). Not affiliated
-with or endorsed by Appwrite.
+An independent Go port of the query builder in
+[Appwrite's PHP SDK](https://github.com/appwrite/sdk-for-php), upstream
+`appwrite/sdk-for-php` @ `2c62260`, BSD-3-Clause.
 
-- Upstream: `appwrite/sdk-for-php`, commit
-  `2c6226025a58c3d29c50a0def50a872abd693298`, file `src/Appwrite/Query.php`,
-  BSD-3-Clause.
-- This repository: BSD-3-Clause, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
-- Scope: every public method of `Appwrite\Query` — comparison, search, array,
-  pagination, geospatial, vector, aggregation, join and `page()`.
-- Method: a frozen corpus of 97 upstream-derived cases; expected bytes come
-  from the upstream PHP code, not from this port.
+This repository is BSD-3-Clause; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-## Why it exists
+## Not affiliated
 
-The showcase demonstrates a repeatable port method: a narrow, deterministic
-stdio seam, a corpus frozen before the port, and byte-for-byte comparison
-against the upstream implementation. It is a demonstration, not a drop-in
-replacement for the whole SDK.
+This is an unofficial project. It is not affiliated with, endorsed by, or
+sponsored by Appwrite. Appwrite is a trademark of its owner; see
+[TRADEMARKS.md](TRADEMARKS.md). The ported file keeps its upstream copyright.
 
-## Build and test
+## How verification works
 
-Go 1.25 or newer, no third-party dependencies.
+```mermaid
+flowchart LR
+  A[input case] --> B[Go port]
+  A --> C[upstream at pinned commit]
+  B --> D[port output]
+  C --> E[expected output]
+  D --> F{byte compare}
+  E --> F
+  F -->|equal| G[PASS]
+  F -->|different| H[FAIL]
+```
 
-```bash
+Both sides receive the same input. The expected bytes were recorded from the
+upstream PHP code before the port existed; the comparison is byte for byte,
+including the exit code.
+
+## Verify in five minutes
+
+Go 1.25 or newer. The first command builds the port and records the toolchain
+state in a cache under your home directory and, for the oracle, pulls the
+pinned PHP image. It needs network access; the other commands do not.
+
+```sh
 export PATH="$HOME/.local/go/bin:$PATH"
-cd port
-go build -trimpath -o bin/query ./cmd/query
-go test ./...
+./verify.sh --setup
+./verify.sh
+# OK unofficial-appwrite-query-go: 97/97
 ```
 
-The corpus test runs all 97 frozen cases:
+With Docker available, reproduce the expected bytes from the upstream source:
 
-```bash
-cd port && go test -run TestFrozenCorpus -v
+```sh
+git clone https://github.com/appwrite/sdk-for-php upstream-checkout
+git -C upstream-checkout checkout 2c6226025a58c3d29c50a0def50a872abd693298
+./verify.sh --oracle --upstream upstream-checkout
+# OK unofficial-appwrite-query-go: 97/97 (oracle)
 ```
 
-## Command
+Neither command edits the repository. `--setup` writes only to
+`${XDG_CACHE_HOME:-$HOME/.cache}/unofficial-appwrite-query-go`.
+`testdata/SHA256SUMS` records every input, expected output and vendored file.
 
-The seam is JSONL: one request per line, one canonical JSON result per line.
+## Use it
 
-```bash
-printf '%s\n' '{"m":"equal","args":["name","ann"]}' | ./port/bin/query
-# {"method":"equal","attribute":"name","values":["ann"]}
+```go
+import "github.com/pietroschiona/unofficial-appwrite-query-go/query"
+```
 
-./port/bin/query testdata/corpus/044-or.json
+```go
+req := query.Request{
+    Method: "equal",
+    Args:   []json.RawMessage{json.RawMessage(`"name"`), json.RawMessage(`"ann"`)},
+}
+line, err := query.Handle(req) // {"method":"equal","attribute":"name","values":["ann"]}
+```
+
+Build the CLI, which reads one JSON request per line and writes one canonical
+JSON result per line:
+
+```sh
+cd port && go build -trimpath -o bin/query ./cmd/query
+printf '%s\n' '{"m":"equal","args":["name","ann"]}' | ./bin/query
 ```
 
 Errors exit 2 and write to stderr; there is no silent fallback.
 
-## Oracle
+## Performance
 
-`bench/php/oracle.php` regenerates the expected bytes from the vendored
-upstream class. It is documented for provenance, not used by the tests:
+<!-- TBD measure -->
+The benchmark compares the upstream PHP builder with this port on the same
+machine, using an in-process loop metric (`loop_ns`) that excludes process and
+container startup. The measured ratio will be published as a range here and in
+[bench/REPORT.md](bench/REPORT.md); the chart below is generated from
+`bench/evidence/results.json`.
 
-```bash
-docker run --rm -v "$PWD:/work:ro" -w /work php:8.4-cli \
-  php bench/php/oracle.php testdata/corpus/044-or.json
-```
+![Measured speedup](docs/img/speedup.svg)
 
-## Benchmark
+The margin is modest because building a small expression is cheap on both
+sides. Treat the number as one machine, one run, not a promise.
 
-`bench/` compares the upstream PHP class with this port. Both are timed with
-an in-process loop (`loop_ns`), so process startup and container startup are
-excluded; the comparison is builder throughput, not CLI latency. The claim is
-local to this machine and this run.
+## Limits
 
-```bash
-make bench
-```
+- Scope is `Appwrite\Query` and its public methods; the rest of the SDK is out
+  of scope.
+- The corpus is a behaviour sample, not the upstream test suite.
+- The host PHP and Go runtimes differ; only the builder work is compared.
+- This is a demonstration, not a drop-in replacement for the whole SDK.
 
-## License and provenance
+## Docs map
 
-This is a derivative work of Appwrite's SDK. Appwrite's SDK is BSD-3-Clause;
-the port keeps the same license and preserves the upstream copyright notice
-in [NOTICE](NOTICE). Upstream commit, file hash and method are recorded in
-[UPSTREAM.md](UPSTREAM.md). The name "Appwrite" belongs to its owner; see
-[TRADEMARKS.md](TRADEMARKS.md).
-
-## Status
-
-Private preview. No release, no package publication, no network access at
-runtime. The port is deterministic and writes only to stdout/stderr.
+- [PROOF.md](PROOF.md) — every claim and the command that checks it.
+- [UPSTREAM.md](UPSTREAM.md) — commit, files, what was ported and what was not.
+- [REVIEW.md](REVIEW.md) — what was checked, by the author, and known limits.
+- [bench/REPORT.md](bench/REPORT.md) — method, per-case numbers, caveats.
+- [LICENSE](LICENSE), [NOTICE](NOTICE), [TRADEMARKS.md](TRADEMARKS.md).

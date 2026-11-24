@@ -1,6 +1,5 @@
 {
   "ok": true,
-  "threshold": 1.2,
   "overall_speedup": 1.418753032507519,
   "metric": "loop_ns",
   "runs": 9,

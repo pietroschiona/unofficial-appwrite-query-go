@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-FileCopyrightText: 2026 Pietro Schiona
+
 // Command bench measures the in-process cost of building every query in a
 // JSONL corpus. It exists so the benchmark compares the builder, not process
 // startup: the loop is timed with time.Since and reported as loop_ns.

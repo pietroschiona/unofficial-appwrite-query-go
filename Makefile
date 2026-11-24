@@ -13,7 +13,7 @@ test:
 	cd port && $(GO) test ./...
 
 corpus:
-	cd port && $(GO) test -run TestFrozenCorpus -v
+	cd port && $(GO) test -run TestCorpusParity -v
 
 bench: build
 	./bench/run.sh

@@ -11,8 +11,8 @@ import json, platform, statistics, subprocess
 from pathlib import Path
 
 REPEAT = 200
-RUNS = 5
-WARMUP = 1
+RUNS = 20
+WARMUP = 2
 CASES = ["testdata/corpus"]
 SOURCE = ["sh", "./bench/source.sh", "{case}", str(REPEAT)]
 TARGET = ["./port/bin/bench", "{case}", str(REPEAT)]

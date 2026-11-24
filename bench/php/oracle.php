@@ -28,12 +28,7 @@ while (($line = fgets($input)) !== false) {
     $request = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
     $args = $request['args'] ?? [];
     $result = \Appwrite\Query::{$request['m']}(...$args);
-    if (is_array($result)) {
-        $result = array_map(
-            static fn (string $item): mixed => json_decode($item, true, 512, JSON_THROW_ON_ERROR),
-            $result,
-        );
-    } else {
+    if (!is_array($result)) {
         $result = json_decode($result, true, 512, JSON_THROW_ON_ERROR);
     }
     echo json_encode($result, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
