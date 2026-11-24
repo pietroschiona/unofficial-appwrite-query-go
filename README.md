@@ -84,9 +84,11 @@ Errors exit 2 and write to stderr; there is no silent fallback.
 
 The benchmark compares the upstream PHP builder with this port on the same
 machine, using an in-process loop metric (`loop_ns`) that excludes process and
-container startup. On the development machine the measured ratio is **1.40×**
-(median of 20 runs after 2 warmup runs). The numbers and raw samples are in
-[bench/REPORT.md](bench/REPORT.md) and `bench/evidence/results.json`.
+container startup. On the development machine the recorded 20-run median is
+**1.40×**; repeated measurements have ranged from **1.2× to 1.45×**. Treat the
+claim as **about 1.4×**, not a precise constant. The numbers and raw samples
+are in [bench/REPORT.md](bench/REPORT.md) and
+`bench/evidence/results.json`.
 
 ![Measured speedup](docs/img/speedup.svg)
 

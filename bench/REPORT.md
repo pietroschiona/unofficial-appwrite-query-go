@@ -31,9 +31,9 @@ per side, alternating order.
 Machine: Linux 7.0.0-43-generic x86_64, PHP 8.4.28 in `php:8.4-cli`,
 Go 1.25.1. Numbers are local to this machine and this run.
 
-This is the thinnest margin in the set. Repeated measurements on the same
-machine swing by roughly ±0.05×; the 20-run median landed at 1.40×. Treat the
-claim as "about 1.4×", not a precise constant.
+This is the thinnest margin in the set. Earlier 5-run series on the same
+machine ranged from 1.21× to 1.45×; the 20-run median landed at 1.40×. Treat
+the claim as "about 1.4×", not a precise constant.
 
 ## Caveats
 
