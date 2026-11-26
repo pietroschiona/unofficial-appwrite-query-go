@@ -94,10 +94,11 @@ The benchmark compares the upstream PHP builder with this port on the same
 machine, using an in-process loop metric (`loop_ns`) that excludes process and
 container startup. On the development machine the recorded 20-run median is
 **1.40×**; repeated measurements have ranged from **1.2× to 1.45×**. Treat the
-claim as **about 1.4×**, not a precise constant. The method and per-case
-numbers are in [bench/REPORT.md](bench/REPORT.md); `bench/evidence/results.json`
-holds the recorded run's medians, p95 and 1.2× floor, and a fresh
-`./bench/run.sh` writes the per-run samples to `bench/results.json`.
+claim as **about 1.4×**, not a precise constant. Measured 2026-11-24. The
+method and per-case numbers are in [bench/REPORT.md](bench/REPORT.md);
+`bench/evidence/results.json` holds the recorded run's medians, p95 and 1.2×
+floor, and a fresh `./bench/run.sh` writes the per-run samples to
+`bench/results.json`.
 
 ![Measured speedup](docs/img/speedup.svg)
 
@@ -110,6 +111,7 @@ sides. Treat the number as one machine, one run, not a promise.
   of scope.
 - The corpus is a behaviour sample, not the upstream test suite.
 - The host PHP and Go runtimes differ; only the builder work is compared.
+- The margin is modest (about 1.4×); see Performance.
 - This is a demonstration, not a drop-in replacement for the whole SDK.
 
 ## Docs map
