@@ -48,8 +48,10 @@ setup() {
   sha256sum "$BIN" | awk '{print $1}' > "$CACHE/binary.sha256"
   source_hash > "$CACHE/source.sha256"
   git rev-parse HEAD > "$CACHE/head"
-  if ! docker image inspect "$IMG" >/dev/null 2>&1; then
-    docker pull "$IMG"
+  if command -v docker >/dev/null 2>&1; then
+    if ! docker image inspect "$IMG" >/dev/null 2>&1; then
+      docker pull "$IMG"
+    fi
   fi
   echo "setup_elapsed_s: $(( $(date +%s) - start ))"
 }
@@ -114,6 +116,11 @@ oracle() {
   done
   [ -n "$upstream" ] || { echo "oracle mode requires --upstream DIR" >&2; exit 2; }
   [ -d "$upstream" ] || die "upstream directory not found: $upstream"
+  command -v docker >/dev/null 2>&1 \
+    || die "docker not found; oracle mode needs Docker"
+  if ! docker image inspect "$IMG" >/dev/null 2>&1; then
+    docker pull "$IMG"
+  fi
 
   check_cache
   start=$(date +%s)

@@ -50,8 +50,9 @@ are valid requests and exit 0).
 ## Verify in five minutes
 
 Go 1.25 or newer. The first command builds the port and records the toolchain
-state in a cache under your home directory and, for the oracle, pulls the
-pinned PHP image. It needs network access; the other commands do not.
+state in a cache under your home directory; it pulls the pinned PHP image when
+Docker is available, and oracle mode requires Docker. It needs network access;
+the other commands do not.
 
 ```sh
 export PATH="$HOME/.local/go/bin:$PATH"
