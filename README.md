@@ -3,6 +3,7 @@
 ![license](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)
 ![Go](https://img.shields.io/badge/Go-1.25-blue.svg)
 ![verified](https://img.shields.io/badge/verified-97%2F97-brightgreen.svg)
+[![CI](https://github.com/pietroschiona/unofficial-appwrite-query-go/actions/workflows/ci.yml/badge.svg)](https://github.com/pietroschiona/unofficial-appwrite-query-go/actions/workflows/ci.yml)
 
 An independent Go port of the query builder in
 [Appwrite's PHP SDK](https://github.com/appwrite/sdk-for-php), upstream
