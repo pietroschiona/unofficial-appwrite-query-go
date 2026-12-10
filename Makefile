@@ -1,7 +1,8 @@
 GO ?= go
+PY ?= python3
 BIN := port/bin/query
 
-.PHONY: all build test corpus bench clean
+.PHONY: all build test corpus bench clean charts charts-check verify
 
 all: build test
 
@@ -21,3 +22,12 @@ bench: build
 clean:
 	rm -f port/bin/query port/bin/bench
 	rm -rf bench/results.json
+
+charts:
+	$(PY) scripts/charts.py
+
+charts-check:
+	$(PY) scripts/charts.py --check
+
+verify: charts-check
+	./verify.sh
