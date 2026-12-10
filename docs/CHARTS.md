@@ -54,3 +54,8 @@ They show one machine, one recorded run and its median — not a promise of
 speedup, not a cross-platform benchmark, and not the upstream project's
 position. The published claim stays in `README.md` and `bench/PUBLIC.json`;
 the charts display measurements, not promises.
+
+## Unit tests
+
+`make charts-test` runs `tests/test_charts.py`: fractional tick labels, the
+fail-closed axis, and byte-identical output across two builds. CI runs it.

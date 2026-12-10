@@ -18,11 +18,12 @@ sponsored by Appwrite. Appwrite is a trademark of its owner; see
 
 ## Proof at a glance
 
-| Cases | Median | Floor | Date | Host |
-| --- | --- | --- | --- | --- |
-| 97 | 1.40× | 1.2× | 2026-11-24 | Linux 7.0.0-43-generic x86_64, Go 1.25.1 |
+| Corpus cases | Median | Floor | Claim | Date | Host |
+| --- | --- | --- | --- | --- | --- |
+| 97/97 | 1.40× (20 runs) | 1.2× | about 1.4x | 2026-11-24 | Linux 7.0.0-43-generic x86_64, Go 1.25.1 |
 
-Source: `bench/PUBLIC.json` and `bench/evidence/results.json`.
+Corpus cases: `./verify.sh`. Median, claim, date and host: `bench/PUBLIC.json`.
+Floor: `bench/evidence/results.json`.
 
 ## How verification works
 
