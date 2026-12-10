@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
-"""Render benchmark charts from bench/evidence/results.json (stdlib only)."""
+"""Generate the two benchmark SVGs from bench/evidence/results.json.
+
+Standard library only. Every plotted value, tick, label and footer line comes
+from the evidence file; bench/PUBLIC.json is cross-checked so the published
+claim cannot drift from the recorded measurement. No timestamp, environment
+value or absolute path reaches the output, so the same evidence always
+produces byte-identical files.
+
+    python3 scripts/charts.py            # rewrite docs/img/*.svg
+    python3 scripts/charts.py --check    # exit 3 on drift, 2 on invalid input
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -10,315 +21,391 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "bench" / "evidence" / "results.json"
-IMG = ROOT / "docs" / "img"
+EVIDENCE = ROOT / "bench" / "evidence" / "results.json"
+PUBLIC = ROOT / "bench" / "PUBLIC.json"
+IMG_DIR = ROOT / "docs" / "img"
+EVIDENCE_LABEL = "bench/evidence/results.json"
+PUBLIC_LABEL = "bench/PUBLIC.json"
 
-W = 720
-LABEL_X = 24
+WIDTH = 720
+PAD = 24
 LABEL_W = 168
-PLOT_X = LABEL_X + LABEL_W
-PLOT_W = 456
-FONT = "-apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif"
-PRIMARY = "#191919"
-SECONDARY = "#666666"
+PLOT_X = PAD + LABEL_W
+PLOT_RIGHT = WIDTH - PAD
+PLOT_W = PLOT_RIGHT - PLOT_X
+ROW_H = 56
+BAR_H = 16
+BAR_GAP = 6
+PLOT_TOP = 100
+TITLE_Y = 26
+SUBTITLE_Y = 46
+LEGEND_Y = 62
+
+SURFACE = "#ffffff"
+INK = "#191919"
+MUTED = "#666666"
 GRID = "#e8e8e8"
+AXIS = "#cccccc"
 BLUE = "#257de0"
 ORANGE = "#f47230"
-REF = "#6b7280"
+REFERENCE = "#6b7280"
+FONT = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+
+METHODS = {
+    "wall": "wall clock per process run, startup included",
+    "loop_ns": "in-process loop, nanoseconds per iteration",
+}
+LABELS = {
+    "speedup": "speedup.svg",
+    "latency": "latency.svg",
+}
 
 
-def fail(message: str, code: int = 2) -> None:
-    print(f"charts: FAIL {message}", file=sys.stderr)
-    raise SystemExit(code)
+class ChartError(Exception):
+    """Invalid or missing input; the message names the field."""
 
 
 def number(value: object, name: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        fail(f"evidence: invalid {name}")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ChartError(f"invalid {name}")
+    if not math.isfinite(float(value)):
+        raise ChartError(f"non-finite {name}")
     return float(value)
 
 
-def load() -> dict:
+def positive(value: object, name: str) -> float:
+    result = number(value, name)
+    if result <= 0:
+        raise ChartError(f"non-positive {name}")
+    return result
+
+
+def text_field(obj: dict, name: str, where: str) -> str:
+    value = obj.get(name)
+    if not isinstance(value, str) or not value.strip():
+        raise ChartError(f"invalid {where}.{name}")
+    return value
+
+
+def load_json(path: Path, label: str) -> dict:
     try:
-        data = json.loads(SOURCE.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        fail(f"evidence: cannot read bench/evidence/results.json: {exc}")
+        raise ChartError(f"cannot read {label}") from exc
     if not isinstance(data, dict):
-        fail("evidence: root is not an object")
+        raise ChartError(f"{label} is not an object")
+    return data
+
+
+def load() -> tuple[list[tuple[str, float, float, float]], int, int, float, str, int | None]:
+    data = load_json(EVIDENCE, EVIDENCE_LABEL)
     if data.get("ok") is not True:
-        fail("evidence: ok is not true")
-    rows = data.get("results")
-    if not isinstance(rows, list) or not rows:
-        fail("evidence: results is empty")
-    runs = number(data.get("runs"), "runs")
-    if runs <= 0 or not runs.is_integer():
-        fail("evidence: invalid runs")
-    floor = number(data.get("minimum_speedup"), "minimum_speedup")
-    if floor <= 0:
-        fail("evidence: minimum_speedup <= 0")
+        raise ChartError("evidence ok is not true")
+
+    runs = data.get("runs")
+    if isinstance(runs, bool) or not isinstance(runs, int) or runs <= 0:
+        raise ChartError("invalid runs")
     warmup = data.get("warmup")
     if isinstance(warmup, bool) or not isinstance(warmup, int) or warmup < 0:
-        fail("evidence: invalid warmup")
+        raise ChartError("invalid warmup")
+    floor = positive(data.get("minimum_speedup"), "minimum_speedup")
     metric = data.get("metric")
-    if metric not in ("wall", "loop_ns"):
-        fail("evidence: unsupported metric")
-    clean = []
-    for i, row in enumerate(rows):
-        if not isinstance(row, dict):
-            fail(f"evidence: results[{i}] is not an object")
-        case = row.get("case")
-        if not isinstance(case, str) or not case:
-            fail(f"evidence: results[{i}].case missing")
-        speedup = number(row.get("speedup"), f"results[{i}].speedup")
-        source = number(row.get("source_median_s"), f"results[{i}].source_median_s")
-        target = number(row.get("target_median_s"), f"results[{i}].target_median_s")
-        if speedup <= 0 or source <= 0 or target <= 0:
-            fail(f"evidence: results[{i}] has a non-positive value")
-        clean.append({"case": case, "speedup": speedup, "source": source, "target": target})
-    return {"rows": clean, "runs": int(runs), "floor": floor, "warmup": warmup, "metric": metric}
+    if metric not in METHODS:
+        raise ChartError("unsupported metric")
+    scenario_counts = []
+
+    raw = data.get("results")
+    if not isinstance(raw, list) or not raw:
+        raise ChartError("results is empty")
+    rows = []
+    for index, item in enumerate(raw):
+        where = f"results[{index}]"
+        if not isinstance(item, dict):
+            raise ChartError(f"{where} is not an object")
+        case = item.get("case")
+        if not isinstance(case, str) or not case.strip():
+            raise ChartError(f"invalid {where}.case")
+        speedup = positive(item.get("speedup"), f"{where}.speedup")
+        source = positive(item.get("source_median_s"), f"{where}.source_median_s")
+        target = positive(item.get("target_median_s"), f"{where}.target_median_s")
+        if not math.isclose(speedup, source / target, rel_tol=0.02):
+            raise ChartError(f"{where}.speedup disagrees with its medians")
+        count = item.get("scenarios")
+        if count is not None:
+            if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
+                raise ChartError(f"invalid {where}.scenarios")
+            scenario_counts.append(count)
+        rows.append((case, speedup, source, target))
+    scenarios = None
+    if scenario_counts:
+        if len(set(scenario_counts)) != 1:
+            raise ChartError("inconsistent scenarios across results")
+        scenarios = scenario_counts[0]
+
+    public = load_json(PUBLIC, PUBLIC_LABEL)
+    for name in ("claim", "date", "host"):
+        text_field(public, name, "PUBLIC")
+    if text_field(public, "metric", "PUBLIC") != metric:
+        raise ChartError("PUBLIC metric disagrees with the evidence")
+    if public.get("runs") != runs:
+        raise ChartError("PUBLIC runs disagrees with the evidence")
+    published_median = positive(public.get("median"), "PUBLIC.median")
+    measured_median = statistics_median(row[1] for row in rows)
+    if not any(
+        math.isclose(published_median, round(measured_median, digits), abs_tol=0.005)
+        for digits in (1, 2)
+    ):
+        raise ChartError("PUBLIC median disagrees with the evidence")
+    observed = public.get("observed")
+    if not isinstance(observed, list) or not observed:
+        raise ChartError("invalid PUBLIC.observed")
+    for index, value in enumerate(observed):
+        positive(value, f"PUBLIC.observed[{index}]")
+
+    return rows, runs, warmup, floor, metric, scenarios
 
 
-def esc(text: str) -> str:
-    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+def statistics_median(values) -> float:
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[middle]
+    return (ordered[middle - 1] + ordered[middle]) / 2.0
 
 
-def m1(value: float) -> str:
+def fmt(value: float) -> str:
     return f"{value:.1f}"
 
 
-def truncate(text: str, size: int, width: float) -> str:
-    limit = max(1, int(width / (0.6 * size)))
-    return text if len(text) <= limit else text[: limit - 1] + "…"
-
-
-def nice_ceil(value: float) -> float:
-    if value <= 0:
-        return 1.0
-    exponent = math.floor(math.log10(value))
-    for mult in (1, 2, 2.5, 5, 10):
-        candidate = mult * 10**exponent
-        if candidate >= value:
-            return candidate
-    return 10 * 10**exponent
-
-
-def nice_step(scale: float) -> float:
-    exponent = math.floor(math.log10(scale))
-    candidates = []
-    for offset in (-2, -1, 0):
-        for mult in (1, 2, 5):
-            candidate = mult * 10 ** (exponent + offset)
-            if 0 < candidate <= scale and scale / candidate >= 2:
-                candidates.append(candidate)
-    return max(candidates) if candidates else scale / 2
-
-
 def tick_label(value: float) -> str:
-    return str(int(value)) if abs(value - round(value)) < 1e-9 else m1(value)
+    if value >= 1:
+        return str(int(round(value)))
+    return f"{value:g}"
 
 
-def bar(x: float, y: float, width: float, height: float, color: str, radius: float = 4) -> str:
-    if width <= 0:
-        return ""
-    r = min(radius, width, height / 2)
+def nice_axis(maximum: float, label_px: float) -> tuple[list[float], float]:
+    """Return (ticks, limit) with 2-6 round intervals and room for the label."""
+    if maximum <= 0:
+        raise ChartError("non-positive axis maximum")
+    exponent = math.floor(math.log10(maximum))
+    for power in (exponent - 1, exponent, exponent + 1):
+        for base in (1, 2, 5):
+            step = base * (10.0**power)
+            intervals = math.ceil(maximum / step)
+            if intervals < 2 or intervals > 6:
+                continue
+            limit = intervals * step
+            if maximum / limit > 0.9:
+                continue
+            if maximum / limit * PLOT_W + 8 + label_px > PLOT_W:
+                continue
+            ticks = [index * step for index in range(intervals + 1)]
+            return ticks, limit
+    step = maximum / 4.0
+    return [index * step for index in range(5)], maximum
+
+
+def bar_path(left: float, top: float, right: float, height: float, radius: float = 4.0) -> str:
+    radius = min(radius, max(0.0, right - left), height / 2.0)
+    if radius == 0:
+        return f"M {fmt(left)} {fmt(top)} H {fmt(right)} V {fmt(top + height)} H {fmt(left)} Z"
     return (
-        f'<path d="M{m1(x)} {m1(y)} H{m1(x + width - r)} '
-        f'a{m1(r)} {m1(r)} 0 0 1 {m1(r)} {m1(r)} '
-        f'v{m1(height - 2 * r)} a{m1(r)} {m1(r)} 0 0 1 -{m1(r)} {m1(r)} '
-        f'H{m1(x)} Z" fill="{color}"/>'
+        f"M {fmt(left)} {fmt(top)} "
+        f"H {fmt(right - radius)} "
+        f"A {fmt(radius)} {fmt(radius)} 0 0 1 {fmt(right)} {fmt(top + radius)} "
+        f"V {fmt(top + height - radius)} "
+        f"A {fmt(radius)} {fmt(radius)} 0 0 1 {fmt(right - radius)} {fmt(top + height)} "
+        f"H {fmt(left)} Z"
     )
 
 
-def value_label(text: str, tip: float, center: float, color: str, width: float, size: int) -> str:
-    text_width = len(text) * 0.6 * size
-    if tip + 6 + text_width <= PLOT_X + PLOT_W:
-        return (
-            f'<text x="{m1(tip + 6)}" y="{m1(center + 4)}" '
-            f'font-size="{size}" fill="{PRIMARY}">{esc(text)}</text>'
-        )
-    if color == BLUE and width - 8 >= text_width:
-        return (
-            f'<text x="{m1(tip - 6)}" y="{m1(center + 4)}" text-anchor="end" '
-            f'font-size="{size}" fill="#ffffff">{esc(text)}</text>'
-        )
-    x = max(LABEL_X, min(tip + 6, PLOT_X + PLOT_W - text_width))
-    return f'<text x="{m1(x)}" y="{m1(center + 4)}" font-size="{size}" fill="{PRIMARY}">{esc(text)}</text>'
+def text_tag(x: float, y: float, value: str, size: float, fill: str = INK,
+             anchor: str = "start", weight: str | None = None) -> str:
+    attrs = [
+        f'x="{fmt(x)}"',
+        f'y="{fmt(y)}"',
+        f'font-family="{FONT}"',
+        f'font-size="{fmt(size)}"',
+    ]
+    if weight is not None:
+        attrs.append(f'font-weight="{weight}"')
+    attrs += [f'fill="{fill}"', f'text-anchor="{anchor}"']
+    return f'  <text {" ".join(attrs)}>{escape(value)}</text>'
 
 
-def grid(scale: float, step: float, top: float, bottom: float) -> list[str]:
+def escape(value: str) -> str:
+    return (
+        value.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+def chart_height(rows: int) -> float:
+    return PLOT_TOP + rows * ROW_H + 52
+
+
+def open_lines(title: str, subtitle: str, height: float) -> list[str]:
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{fmt(height)}" '
+        f'viewBox="0 0 {WIDTH} {fmt(height)}" role="img" aria-label="{escape(title)}">',
+        f"  <title>{escape(title)}</title>",
+        f'  <rect width="{WIDTH}" height="{fmt(height)}" fill="{SURFACE}"/>',
+        text_tag(PAD, TITLE_Y, title, 15, INK, "start", "600"),
+        text_tag(PAD, SUBTITLE_Y, subtitle, 12, MUTED),
+    ]
+
+
+def axis_lines(ticks: list[float], limit: float, axis_y: float, suffix: str) -> list[str]:
     lines = []
-    count = int(round(scale / step))
-    for i in range(count + 1):
-        value = i * step
-        x = PLOT_X + value / scale * PLOT_W
+    for tick in ticks:
+        x = PLOT_X + (tick / limit) * PLOT_W
+        if tick > 0:
+            lines.append(
+                f'  <line x1="{fmt(x)}" y1="{PLOT_TOP}" x2="{fmt(x)}" y2="{fmt(axis_y)}" '
+                f'stroke="{GRID}" stroke-width="1"/>'
+            )
         lines.append(
-            f'<line x1="{m1(x)}" y1="{m1(top)}" x2="{m1(x)}" y2="{m1(bottom)}" '
-            f'stroke="{GRID}" stroke-width="1"/>'
+            text_tag(x, axis_y + 16, tick_label(tick) + suffix, 11, MUTED, "middle")
         )
-        lines.append(
-            f'<text x="{m1(x)}" y="{m1(top - 8)}" font-size="11" fill="{SECONDARY}" '
-            f'text-anchor="middle">{esc(tick_label(value))}</text>'
-        )
+    lines.append(
+        f'  <line x1="{PLOT_X}" y1="{fmt(axis_y)}" x2="{PLOT_RIGHT}" y2="{fmt(axis_y)}" '
+        f'stroke="{AXIS}" stroke-width="1"/>'
+    )
     return lines
 
 
-def render_speedup(data: dict) -> str:
-    rows = data["rows"]
-    header, row, footer = 118, 56, 40
-    height = header + row * len(rows) + footer
-    top, bottom = 100, header + row * len(rows)
-    scale = max(math.ceil(max(r["speedup"] for r in rows) * 1.15), data["floor"] * 1.25)
-    step = nice_step(scale)
-    method = (
-        "wall clock per process run, startup included"
-        if data["metric"] == "wall"
-        else "in-process loop, nanoseconds per iteration"
+def footer_line(runs: int, warmup: int, extra: str) -> str:
+    return (
+        f"Median of {runs} runs after {warmup} warmup runs · {extra} · "
+        f"source: {EVIDENCE_LABEL}"
     )
-    subtitle = f"{method} · median of {data['runs']} runs"
-    detail = "; ".join(f"{r['case']} {m1(r['speedup'])}×" for r in rows)
-    desc = (
-        f"Speedup per case: {detail}. Acceptance floor {m1(data['floor'])}×, "
-        f"{data['metric']} metric, median of {data['runs']} runs."
+
+
+def speedup_svg(rows, runs, warmup, floor, metric, scenarios) -> str:
+    height = chart_height(len(rows))
+    subtitle = f"{METHODS[metric]} · median of {runs} runs"
+    if scenarios:
+        subtitle += f" · {scenarios} scenarios per run"
+    maximum = max(max(row[1] for row in rows), floor)
+    label_px = max(6.2 * len(f"{fmt(row[1])}×") for row in rows)
+    ticks, limit = nice_axis(maximum, label_px)
+
+    lines = open_lines("Measured speedup over upstream", subtitle, height)
+    axis_y = PLOT_TOP + len(rows) * ROW_H
+    lines += axis_lines(ticks, limit, axis_y, "×")
+
+    floor_x = PLOT_X + (floor / limit) * PLOT_W
+    lines.append(
+        f'  <line x1="{fmt(floor_x)}" y1="{PLOT_TOP}" x2="{fmt(floor_x)}" y2="{fmt(axis_y)}" '
+        f'stroke="{REFERENCE}" stroke-width="1" stroke-dasharray="4 4"/>'
     )
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" '
-        f'viewBox="0 0 {W} {height}" role="img" aria-labelledby="t d">',
-        '  <title id="t">Measured speedup over upstream</title>',
-        f'  <desc id="d">{esc(desc)}</desc>',
-        f'  <rect width="{W}" height="{height}" fill="#ffffff"/>',
-        f'  <g font-family="{FONT}">',
-        f'  <text x="{LABEL_X}" y="34" font-size="18" font-weight="700" fill="{PRIMARY}">'
-        'Measured speedup over upstream</text>',
-        f'  <text x="{LABEL_X}" y="56" font-size="12" fill="{SECONDARY}">{esc(subtitle)}</text>',
-    ]
-    out.extend("  " + line for line in grid(scale, step, top, bottom))
-    for i, item in enumerate(rows):
-        center = header + row * i + row / 2
-        label = truncate(item["case"], 12, LABEL_W - 8)
-        out.append(
-            f'  <text x="{LABEL_X}" y="{m1(center + 4)}" font-size="12" '
-            f'fill="{PRIMARY}">{esc(label)}</text>'
-        )
-        width = item["speedup"] / scale * PLOT_W
-        tip = PLOT_X + width
-        out.append("  " + bar(PLOT_X, center - 10, width, 20, BLUE))
-        out.append("  " + value_label(f"{m1(item['speedup'])}×", tip, center, BLUE, width, 12))
-    floor_x = PLOT_X + data["floor"] / scale * PLOT_W
-    floor_text = f"acceptance floor {m1(data['floor'])}×"
-    floor_width = len(floor_text) * 0.6 * 10.5
-    out.append(
-        f'  <line x1="{m1(floor_x)}" y1="{m1(top)}" x2="{m1(floor_x)}" y2="{m1(bottom)}" '
-        f'stroke="{REF}" stroke-width="1"/>'
-    )
-    if floor_x + 5 + floor_width <= PLOT_X + PLOT_W:
-        out.append(
-            f'  <text x="{m1(floor_x + 5)}" y="{m1(top + 13)}" font-size="10.5" '
-            f'fill="{SECONDARY}">{esc(floor_text)}</text>'
-        )
+    if floor_x + 6 + 72 > PLOT_RIGHT:
+        lines.append(text_tag(floor_x - 6, PLOT_TOP + 11, f"floor {fmt(floor)}×", 10, MUTED, "end"))
     else:
-        out.append(
-            f'  <text x="{m1(floor_x - 5)}" y="{m1(top + 13)}" text-anchor="end" '
-            f'font-size="10.5" fill="{SECONDARY}">{esc(floor_text)}</text>'
+        lines.append(text_tag(floor_x + 6, PLOT_TOP + 11, f"floor {fmt(floor)}×", 10, MUTED))
+
+    for index, (case, speedup, _source, _target) in enumerate(rows):
+        row_y = PLOT_TOP + index * ROW_H
+        bar_y = row_y + (ROW_H - BAR_H) / 2
+        bar_x = PLOT_X + (speedup / limit) * PLOT_W
+        lines.append(text_tag(PAD, row_y + ROW_H / 2 + 4, case, 12, INK))
+        lines.append(
+            f'  <path d="{bar_path(PLOT_X, bar_y, bar_x, BAR_H)}" fill="{BLUE}"/>'
         )
-    out.append(
-        f'  <text x="{LABEL_X}" y="{m1(bottom + 22)}" font-size="10.5" fill="{SECONDARY}">'
-        f'Median of {data["runs"]} runs after {data["warmup"]} warmup runs · '
-        'source: bench/evidence/results.json</text>'
-    )
-    out.append("  </g>")
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+        lines.append(text_tag(bar_x + 6, bar_y + BAR_H / 2 + 4, f"{fmt(speedup)}×", 11, INK))
+
+    lines.append(text_tag(PAD, height - 12, footer_line(runs, warmup, "speedup = upstream median / Go median"), 10, MUTED))
+    lines.append("</svg>")
+    return "\n".join(lines) + "\n"
 
 
-def render_latency(data: dict) -> str:
-    rows = data["rows"]
-    header, row, footer = 134, 56, 40
-    height = header + row * len(rows) + footer
-    top, bottom = 116, header + row * len(rows)
-    max_ms = max(max(r["source"], r["target"]) * 1000 for r in rows)
-    scale = nice_ceil(max_ms * 1.15)
-    step = nice_step(scale)
-    subtitle = f"median of {data['runs']} runs after {data['warmup']} warmup; lower is better"
-    detail = "; ".join(
-        f"{r['case']}: upstream {m1(r['source'] * 1000)} ms, Go port {m1(r['target'] * 1000)} ms"
-        for r in rows
-    )
-    desc = f"Latency per case: {detail}. Median of {data['runs']} runs; lower is better."
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" '
-        f'viewBox="0 0 {W} {height}" role="img" aria-labelledby="t d">',
-        '  <title id="t">Latency per case: upstream vs Go port</title>',
-        f'  <desc id="d">{esc(desc)}</desc>',
-        f'  <rect width="{W}" height="{height}" fill="#ffffff"/>',
-        f'  <g font-family="{FONT}">',
-        f'  <text x="{LABEL_X}" y="34" font-size="18" font-weight="700" fill="{PRIMARY}">'
-        'Latency per case: upstream vs Go port</text>',
-        f'  <text x="{LABEL_X}" y="56" font-size="12" fill="{SECONDARY}">{esc(subtitle)}</text>',
-        f'  <rect x="{LABEL_X}" y="80" width="10" height="10" fill="{ORANGE}"/>',
-        f'  <text x="{LABEL_X + 16}" y="89" font-size="11" fill="{PRIMARY}">upstream</text>',
-        '  <rect x="140" y="80" width="10" height="10" fill="' + BLUE + '"/>',
-        f'  <text x="156" y="89" font-size="11" fill="{PRIMARY}">Go port</text>',
-    ]
-    out.extend("  " + line for line in grid(scale, step, top, bottom))
-    for i, item in enumerate(rows):
-        start = header + row * i
-        label = truncate(item["case"], 11, LABEL_W - 8)
-        out.append(
-            f'  <text x="{LABEL_X}" y="{m1(start + 32)}" font-size="11" '
-            f'fill="{PRIMARY}">{esc(label)}</text>'
-        )
-        for key, color, offset in (("source", ORANGE, 8), ("target", BLUE, 22)):
-            value = item[key] * 1000
-            width = value / scale * PLOT_W
-            tip = PLOT_X + width
-            center = start + offset + 6
-            out.append("  " + bar(PLOT_X, start + offset, width, 12, color, radius=3))
-            out.append("  " + value_label(f"{m1(value)}ms", tip, center, color, width, 11))
-    out.append(
-        f'  <text x="{LABEL_X}" y="{m1(bottom + 22)}" font-size="10.5" fill="{SECONDARY}">'
-        f'Median of {data["runs"]} runs after {data["warmup"]} warmup runs · values in ms · '
-        'source: bench/evidence/results.json</text>'
-    )
-    out.append("  </g>")
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+def latency_svg(rows, runs, warmup, floor, metric, scenarios) -> str:
+    height = chart_height(len(rows))
+    subtitle = "milliseconds · lower is better"
+    if scenarios:
+        subtitle += f" · {scenarios} scenarios per run"
+    maximum = max(max(row[2], row[3]) for row in rows) * 1000.0
+    label_px = max(6.2 * len(f"{fmt(row[2] * 1000.0)} ms") for row in rows)
+    ticks, limit = nice_axis(maximum, label_px)
+
+    lines = open_lines("Latency per case: upstream vs Go port", subtitle, height)
+    lines.append(f'  <rect x="{PLOT_X}" y="{LEGEND_Y - 9}" width="10" height="10" fill="{ORANGE}"/>')
+    lines.append(text_tag(PLOT_X + 16, LEGEND_Y, "upstream", 12, MUTED))
+    lines.append(f'  <rect x="{PLOT_X + 88}" y="{LEGEND_Y - 9}" width="10" height="10" fill="{BLUE}"/>')
+    lines.append(text_tag(PLOT_X + 104, LEGEND_Y, "Go port", 12, MUTED))
+
+    axis_y = PLOT_TOP + len(rows) * ROW_H
+    lines += axis_lines(ticks, limit, axis_y, "")
+
+    pair_h = 2 * BAR_H + BAR_GAP
+    for index, (case, _speedup, source, target) in enumerate(rows):
+        row_y = PLOT_TOP + index * ROW_H
+        top = row_y + (ROW_H - pair_h) / 2
+        upstream_ms = source * 1000.0
+        port_ms = target * 1000.0
+        upstream_x = PLOT_X + (upstream_ms / limit) * PLOT_W
+        port_x = PLOT_X + (port_ms / limit) * PLOT_W
+        lines.append(text_tag(PAD, row_y + ROW_H / 2 + 4, case, 12, INK))
+        lines.append(f'  <path d="{bar_path(PLOT_X, top, upstream_x, BAR_H)}" fill="{ORANGE}"/>')
+        lines.append(text_tag(upstream_x + 6, top + BAR_H / 2 + 4, f"{fmt(upstream_ms)} ms", 11, INK))
+        lines.append(f'  <path d="{bar_path(PLOT_X, top + BAR_H + BAR_GAP, port_x, BAR_H)}" fill="{BLUE}"/>')
+        lines.append(text_tag(port_x + 6, top + BAR_H + BAR_GAP + BAR_H / 2 + 4, f"{fmt(port_ms)} ms", 11, INK))
+
+    lines.append(text_tag(PAD, height - 12, footer_line(runs, warmup, "values in ms, lower is better"), 10, MUTED))
+    lines.append("</svg>")
+    return "\n".join(lines) + "\n"
 
 
-def render(data: dict) -> dict[str, str]:
-    return {"latency.svg": render_latency(data), "speedup.svg": render_speedup(data)}
+def build() -> dict[str, str]:
+    rows, runs, warmup, floor, metric, scenarios = load()
+    return {
+        LABELS["speedup"]: speedup_svg(rows, runs, warmup, floor, metric, scenarios),
+        LABELS["latency"]: latency_svg(rows, runs, warmup, floor, metric, scenarios),
+    }
 
 
-def check(charts: dict[str, str]) -> None:
-    with tempfile.TemporaryDirectory() as directory:
-        for name, svg in charts.items():
-            generated = Path(directory) / name
-            with generated.open("w", encoding="utf-8", newline="\n") as handle:
-                handle.write(svg)
-            target = IMG / name
-            relative = f"docs/img/{name}"
-            if not target.is_file() or generated.read_bytes() != target.read_bytes():
-                print(
-                    f"charts: FAIL {relative} (run: python3 scripts/charts.py)",
-                    file=sys.stderr,
-                )
-                raise SystemExit(3)
+def write(repo: Path) -> None:
+    for name, content in build().items():
+        (repo / "docs" / "img" / name).write_text(content, encoding="utf-8", newline="\n")
+
+
+def check(repo: Path) -> int:
+    expected = build()
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, content in expected.items():
+            candidate = Path(tmp) / name
+            candidate.write_text(content, encoding="utf-8", newline="\n")
+            committed = repo / "docs" / "img" / name
+            try:
+                same = committed.read_bytes() == candidate.read_bytes()
+            except OSError:
+                same = False
+            if not same:
+                print(f"charts: FAIL docs/img/{name} (run: python3 scripts/charts.py)")
+                return 3
     print("charts: ok")
+    return 0
 
 
-def main() -> None:
-    args = sys.argv[1:]
-    if args not in ([], ["--check"]):
-        fail("usage: python3 scripts/charts.py [--check]")
-    charts = render(load())
-    if args == ["--check"]:
-        check(charts)
-        return
-    IMG.mkdir(parents=True, exist_ok=True)
-    for name, svg in charts.items():
-        with (IMG / name).open("w", encoding="utf-8", newline="\n") as handle:
-            handle.write(svg)
-        print(f"charts: wrote docs/img/{name}")
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare, do not write")
+    args = parser.parse_args(argv)
+    try:
+        if args.check:
+            return check(ROOT)
+        write(ROOT)
+    except ChartError as exc:
+        print(f"charts: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"charts: cannot write docs/img: {exc}", file=sys.stderr)
+        return 2
+    print("charts: ok")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

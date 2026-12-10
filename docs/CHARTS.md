@@ -5,7 +5,8 @@ The two images in `docs/img/` are generated, not drawn by hand.
 ## Input and output
 
 - Input: `bench/evidence/results.json` (the recorded measurement) and
-  `bench/PUBLIC.json` (the published claim, used in `README.md`).
+  `bench/PUBLIC.json` (the published claim, cross-checked against the evidence
+  on metric, runs and median; checked, not plotted).
 - Output: `docs/img/latency.svg` (upstream vs Go port medians, in ms) and
   `docs/img/speedup.svg` (measured speedup and acceptance floor).
 

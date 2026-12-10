@@ -1,25 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="230" viewBox="0 0 720 230" role="img" aria-labelledby="t d">
-  <title id="t">Latency per case: upstream vs Go port</title>
-  <desc id="d">Latency per case: corpus: upstream 34.6 ms, Go port 24.7 ms. Median of 20 runs; lower is better.</desc>
-  <rect width="720" height="230" fill="#ffffff"/>
-  <g font-family="-apple-system, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif">
-  <text x="24" y="34" font-size="18" font-weight="700" fill="#191919">Latency per case: upstream vs Go port</text>
-  <text x="24" y="56" font-size="12" fill="#666666">median of 20 runs after 2 warmup; lower is better</text>
-  <rect x="24" y="80" width="10" height="10" fill="#f47230"/>
-  <text x="40" y="89" font-size="11" fill="#191919">upstream</text>
-  <rect x="140" y="80" width="10" height="10" fill="#257de0"/>
-  <text x="156" y="89" font-size="11" fill="#191919">Go port</text>
-  <line x1="192.0" y1="116.0" x2="192.0" y2="190.0" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="192.0" y="108.0" font-size="11" fill="#666666" text-anchor="middle">0</text>
-  <line x1="374.4" y1="116.0" x2="374.4" y2="190.0" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="374.4" y="108.0" font-size="11" fill="#666666" text-anchor="middle">20</text>
-  <line x1="556.8" y1="116.0" x2="556.8" y2="190.0" stroke="#e8e8e8" stroke-width="1"/>
-  <text x="556.8" y="108.0" font-size="11" fill="#666666" text-anchor="middle">40</text>
-  <text x="24" y="166.0" font-size="11" fill="#191919">corpus</text>
-  <path d="M192.0 142.0 H504.6 a3.0 3.0 0 0 1 3.0 3.0 v6.0 a3.0 3.0 0 0 1 -3.0 3.0 H192.0 Z" fill="#f47230"/>
-  <text x="513.6" y="152.0" font-size="11" fill="#191919">34.6ms</text>
-  <path d="M192.0 156.0 H414.6 a3.0 3.0 0 0 1 3.0 3.0 v6.0 a3.0 3.0 0 0 1 -3.0 3.0 H192.0 Z" fill="#257de0"/>
-  <text x="423.6" y="166.0" font-size="11" fill="#191919">24.7ms</text>
-  <text x="24" y="212.0" font-size="10.5" fill="#666666">Median of 20 runs after 2 warmup runs · values in ms · source: bench/evidence/results.json</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="208.0" viewBox="0 0 720 208.0" role="img" aria-label="Latency per case: upstream vs Go port">
+  <title>Latency per case: upstream vs Go port</title>
+  <rect width="720" height="208.0" fill="#ffffff"/>
+  <text x="24.0" y="26.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15.0" font-weight="600" fill="#191919" text-anchor="start">Latency per case: upstream vs Go port</text>
+  <text x="24.0" y="46.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#666666" text-anchor="start">milliseconds · lower is better</text>
+  <rect x="192" y="53" width="10" height="10" fill="#f47230"/>
+  <text x="208.0" y="62.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#666666" text-anchor="start">upstream</text>
+  <rect x="280" y="53" width="10" height="10" fill="#257de0"/>
+  <text x="296.0" y="62.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#666666" text-anchor="start">Go port</text>
+  <text x="192.0" y="172.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#666666" text-anchor="middle">0</text>
+  <line x1="318.0" y1="100" x2="318.0" y2="156.0" stroke="#e8e8e8" stroke-width="1"/>
+  <text x="318.0" y="172.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#666666" text-anchor="middle">10</text>
+  <line x1="444.0" y1="100" x2="444.0" y2="156.0" stroke="#e8e8e8" stroke-width="1"/>
+  <text x="444.0" y="172.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#666666" text-anchor="middle">20</text>
+  <line x1="570.0" y1="100" x2="570.0" y2="156.0" stroke="#e8e8e8" stroke-width="1"/>
+  <text x="570.0" y="172.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#666666" text-anchor="middle">30</text>
+  <line x1="696.0" y1="100" x2="696.0" y2="156.0" stroke="#e8e8e8" stroke-width="1"/>
+  <text x="696.0" y="172.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#666666" text-anchor="middle">40</text>
+  <line x1="192" y1="156.0" x2="696" y2="156.0" stroke="#cccccc" stroke-width="1"/>
+  <text x="24.0" y="132.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.0" fill="#191919" text-anchor="start">corpus</text>
+  <path d="M 192.0 109.0 H 624.0 A 4.0 4.0 0 0 1 628.0 113.0 V 121.0 A 4.0 4.0 0 0 1 624.0 125.0 H 192.0 Z" fill="#f47230"/>
+  <text x="634.0" y="121.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#191919" text-anchor="start">34.6 ms</text>
+  <path d="M 192.0 131.0 H 499.6 A 4.0 4.0 0 0 1 503.6 135.0 V 143.0 A 4.0 4.0 0 0 1 499.6 147.0 H 192.0 Z" fill="#257de0"/>
+  <text x="509.6" y="143.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.0" fill="#191919" text-anchor="start">24.7 ms</text>
+  <text x="24.0" y="196.0" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.0" fill="#666666" text-anchor="start">Median of 20 runs after 2 warmup runs · values in ms, lower is better · source: bench/evidence/results.json</text>
 </svg>
